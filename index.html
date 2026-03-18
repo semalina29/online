@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>День 1 — Онлайн: подходит ли мне?</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #E8001D;
+  --red-s: rgba(232,0,29,0.1);
+  --black: #111;
+  --text: #1a1a1a;
+  --text2: #555;
+  --muted: #999;
+  --border: #e8e8e8;
+  --green: #10b981;
+  --yellow: #f59e0b;
+  --blue: #3b82f6;
+  --purple: #8b5cf6;
+  --pink: #ec4899;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Manrope', sans-serif; background: #fff; color: var(--text); overflow-x: hidden; }
+
+/* ===== INTRO ===== */
+#intro {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(160deg, #fff 60%, #fff5f5 100%);
+  padding: 2rem 1.5rem; text-align: center;
+  position: relative; overflow: hidden;
+}
+#intro::before {
+  content: ''; position: absolute; top: -100px; right: -100px;
+  width: 400px; height: 400px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(232,0,29,0.06) 0%, transparent 70%);
+}
+.intro-tag { display: inline-block; font-family: 'Unbounded', sans-serif; font-size: 0.5rem; font-weight: 700; letter-spacing: 0.2em; color: var(--red); border: 1.5px solid rgba(232,0,29,0.3); padding: 0.3rem 1rem; border-radius: 20px; margin-bottom: 1.5rem; text-transform: uppercase; }
+.intro-h { font-family: 'Unbounded', sans-serif; font-size: clamp(1.8rem, 6vw, 3.5rem); font-weight: 900; line-height: 1.12; color: var(--black); margin-bottom: 0.75rem; }
+.intro-h span { color: var(--red); }
+.intro-sub { font-size: 1rem; color: var(--text2); line-height: 1.75; max-width: 460px; margin: 0 auto 2rem; }
+.name-input { width: 100%; max-width: 340px; font-family: 'Manrope', sans-serif; font-size: 1.1rem; font-weight: 700; border: 2px solid var(--border); border-radius: 12px; padding: 0.9rem 1.25rem; outline: none; transition: border-color 0.2s; text-align: center; color: var(--black); }
+.name-input:focus { border-color: var(--red); }
+.name-input::placeholder { color: #ccc; font-weight: 400; }
+.btn-start { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--red); color: #fff; font-family: 'Unbounded', sans-serif; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.06em; padding: 1rem 2.25rem; border-radius: 12px; border: none; cursor: pointer; margin-top: 1.25rem; transition: transform 0.15s, box-shadow 0.15s; }
+.btn-start:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(232,0,29,0.35); }
+.btn-start:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+.intro-note { font-size: 0.68rem; color: var(--muted); margin-top: 0.85rem; }
+
+/* ===== ROAD MAP ===== */
+#roadmap { display: none; }
+
+/* SVG дорога */
+.road-svg-wrap {
+  position: fixed; left: 0; top: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0; overflow: hidden;
+}
+
+/* Девочка */
+.girl-wrap {
+  position: fixed; z-index: 50;
+  transition: top 0.8s cubic-bezier(.34,1.2,.64,1), left 0.8s cubic-bezier(.34,1.2,.64,1);
+  transform: translateX(-50%);
+  pointer-events: none;
+  text-align: center;
+}
+.girl-emoji { font-size: 4rem; display: block; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2)); animation: girlFloat 3s ease-in-out infinite; }
+@keyframes girlFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+.girl-bubble {
+  background: #fff; border: 2px solid var(--red);
+  border-radius: 12px; padding: 0.3rem 0.65rem;
+  font-family: 'Unbounded', sans-serif; font-size: 0.52rem; font-weight: 700;
+  color: var(--red); white-space: nowrap; margin-top: 0.3rem;
+  box-shadow: 0 2px 8px rgba(232,0,29,0.15);
+  position: relative;
+}
+.girl-bubble::before { content: ''; position: absolute; top: -6px; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-bottom-color: var(--red); border-top: none; }
+
+/* Секции */
+.road-section {
+  position: relative; z-index: 10;
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 5rem 1.5rem 5rem;
+}
+.road-section:nth-child(odd) { background: #fff; }
+.road-section:nth-child(even) { background: #fafafa; }
+
+/* Пин на дороге */
+.section-pin {
+  position: absolute;
+  display: flex; flex-direction: column; align-items: center;
+  pointer-events: none;
+}
+.pin-marker {
+  width: 52px; height: 66px; position: relative;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.2));
+}
+.pin-num { font-family: 'Unbounded', sans-serif; font-size: 1.1rem; font-weight: 900; color: #fff; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -58%); }
+.pin-label { font-family: 'Unbounded', sans-serif; font-size: 0.5rem; font-weight: 700; letter-spacing: 0.12em; margin-top: 0.3rem; text-transform: uppercase; }
+
+/* Карточка блока */
+.block-card {
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: 0 8px 48px rgba(0,0,0,0.08);
+  padding: 2.5rem;
+  width: 100%; max-width: 680px;
+  position: relative; z-index: 20;
+  border: 1px solid rgba(0,0,0,0.05);
+  animation: cardIn 0.5s ease both;
+}
+@keyframes cardIn { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+.block-num { font-family: 'Unbounded', sans-serif; font-size: 0.5rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 0.5rem; }
+.block-title { font-family: 'Unbounded', sans-serif; font-size: clamp(1.1rem, 3vw, 1.7rem); font-weight: 900; line-height: 1.25; color: var(--black); margin-bottom: 0.6rem; }
+.block-sub { font-size: 0.88rem; color: var(--text2); line-height: 1.7; margin-bottom: 1.75rem; }
+
+/* Кнопки */
+.btn { display: inline-flex; align-items: center; gap: 0.5rem; font-family: 'Unbounded', sans-serif; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.05em; padding: 0.85rem 1.75rem; border-radius: 10px; border: none; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+.btn-red { background: var(--red); color: #fff; }
+.btn-red:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(232,0,29,0.35); }
+.btn-outline { background: transparent; color: var(--black); border: 2px solid var(--border); }
+.btn-outline:hover { border-color: var(--red); color: var(--red); }
+
+/* ЦВЕТНЫЕ БЛОКИ */
+.compare-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem; }
+.compare-box { border-radius: 14px; padding: 1.1rem; }
+.compare-box.left { background: #f8f8f8; border: 1px solid #e8e8e8; }
+.compare-box.right { background: linear-gradient(135deg, #fff0f0, #fff); border: 1.5px solid rgba(232,0,29,0.2); }
+.cb-emoji { font-size: 1.5rem; margin-bottom: 0.4rem; }
+.cb-title { font-family: 'Unbounded', sans-serif; font-size: 0.62rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--black); }
+.cb-row { font-size: 0.72rem; color: var(--text2); margin-bottom: 0.3rem; line-height: 1.45; display: flex; gap: 0.3rem; }
+
+/* Тест */
+.test-q { font-family: 'Unbounded', sans-serif; font-size: clamp(0.92rem, 2.5vw, 1.2rem); font-weight: 700; line-height: 1.4; color: var(--black); margin-bottom: 0.4rem; }
+.test-num { font-size: 0.72rem; color: var(--muted); margin-bottom: 1.5rem; }
+.test-opts { display: flex; flex-direction: column; gap: 0.55rem; }
+.test-opt { background: #f8f8f8; border: 2px solid #e8e8e8; border-radius: 12px; padding: 0.9rem 1.1rem; cursor: pointer; transition: all 0.18s; font-size: 0.84rem; font-weight: 600; color: var(--black); display: flex; align-items: center; gap: 0.75rem; }
+.test-opt:hover { border-color: var(--red); background: #fff5f5; }
+.test-opt.selected { border-color: var(--red); background: #fff0f0; }
+.test-opt-l { width: 26px; height: 26px; border-radius: 7px; background: #e8e8e8; display: flex; align-items: center; justify-content: center; font-family: 'Unbounded', sans-serif; font-size: 0.55rem; font-weight: 700; flex-shrink: 0; transition: all 0.18s; }
+.test-opt.selected .test-opt-l { background: var(--red); color: #fff; }
+.test-prog { height: 5px; background: #f0f0f0; border-radius: 5px; margin-bottom: 1.5rem; overflow: hidden; }
+.test-prog-fill { height: 100%; background: var(--red); border-radius: 5px; transition: width 0.4s ease; }
+
+/* Профессии-карточки */
+.prof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 0.65rem; margin-bottom: 1rem; }
+.prof-card { border-radius: 14px; padding: 1rem; cursor: pointer; transition: all 0.2s; position: relative; border: 2px solid transparent; }
+.prof-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+.prof-card.selected { border-color: var(--red); }
+.pc-emoji { font-size: 1.6rem; margin-bottom: 0.4rem; }
+.pc-name { font-family: 'Unbounded', sans-serif; font-size: 0.6rem; font-weight: 700; line-height: 1.3; margin-bottom: 0.25rem; }
+.pc-sub { font-size: 0.62rem; line-height: 1.4; opacity: 0.7; }
+.pc-badge { position: absolute; top: 0.4rem; right: 0.4rem; font-size: 0.48rem; font-family: 'Unbounded', sans-serif; font-weight: 700; padding: 0.15rem 0.4rem; border-radius: 4px; letter-spacing: 0.05em; }
+/* Цвета карточек */
+.pc-red { background: linear-gradient(135deg, #fff0f0, #fff8f8); color: var(--black); }
+.pc-blue { background: linear-gradient(135deg, #eff6ff, #f8fbff); }
+.pc-purple { background: linear-gradient(135deg, #f5f3ff, #faf8ff); }
+.pc-green { background: linear-gradient(135deg, #f0fdf4, #f7fef9); }
+.pc-yellow { background: linear-gradient(135deg, #fffbeb, #fefdf5); }
+.pc-pink { background: linear-gradient(135deg, #fdf2f8, #fef8fc); }
+.pc-orange { background: linear-gradient(135deg, #fff7ed, #fffcf7); }
+.pc-teal { background: linear-gradient(135deg, #f0fdfa, #f8fffd); }
+
+/* Детальная карточка */
+.prof-detail { background: #f8f8f8; border: 1.5px solid var(--border); border-radius: 16px; padding: 1.35rem; margin-top: 0.75rem; display: none; }
+.prof-detail.show { display: block; animation: cardIn 0.25s ease both; }
+.pd-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.pd-emoji { font-size: 2.2rem; }
+.pd-title { font-family: 'Unbounded', sans-serif; font-size: 0.85rem; font-weight: 700; color: var(--black); margin-bottom: 0.2rem; }
+.pd-tag { font-size: 0.7rem; color: var(--muted); }
+.pd-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-bottom: 0.75rem; }
+.pd-col { background: #fff; border-radius: 10px; padding: 0.75rem; }
+.pd-col-title { font-family: 'Unbounded', sans-serif; font-size: 0.48rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.45rem; }
+.pd-item { font-size: 0.72rem; color: var(--text2); margin-bottom: 0.3rem; line-height: 1.45; display: flex; gap: 0.3rem; }
+.pd-verdict { background: linear-gradient(135deg, #fff0f0, #fff); border: 1.5px solid rgba(232,0,29,0.2); border-radius: 10px; padding: 0.85rem 1rem; font-size: 0.8rem; color: var(--text); line-height: 1.65; }
+.pd-params { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 0.5rem; margin-bottom: 0.65rem; }
+.pd-param { background: #fff; border-radius: 8px; padding: 0.55rem; text-align: center; border: 1px solid var(--border); }
+.pd-param-l { font-size: 0.52rem; color: var(--muted); font-family: 'Unbounded', sans-serif; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 0.2rem; }
+.pd-param-v { font-size: 0.7rem; font-weight: 700; color: var(--black); }
+
+/* Сравнение */
+.compare-full { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.cf-col { background: #f8f8f8; border: 2px solid #e8e8e8; border-radius: 16px; padding: 1.25rem; }
+.cf-col.winner { background: linear-gradient(135deg, #fff0f0, #fff); border-color: rgba(232,0,29,0.3); }
+.cfc-emoji { font-size: 1.75rem; margin-bottom: 0.4rem; }
+.cfc-name { font-family: 'Unbounded', sans-serif; font-size: 0.65rem; font-weight: 700; margin-bottom: 0.65rem; color: var(--black); line-height: 1.3; }
+.cfc-badge { display: inline-block; background: var(--red); color: #fff; font-family: 'Unbounded', sans-serif; font-size: 0.45rem; font-weight: 700; padding: 0.18rem 0.45rem; border-radius: 4px; margin-bottom: 0.5rem; }
+.cfc-row { display: flex; gap: 0.35rem; font-size: 0.7rem; color: var(--text2); margin-bottom: 0.35rem; line-height: 1.4; }
+
+/* Черты */
+.traits-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.55rem; margin-bottom: 1.25rem; }
+.trait { background: #f5f5f5; border: 2px solid #e8e8e8; border-radius: 10px; padding: 0.65rem 0.85rem; cursor: pointer; text-align: center; transition: all 0.18s; }
+.trait:hover { border-color: var(--red); background: #fff0f0; }
+.trait.sel { border-color: var(--red); background: #fff0f0; }
+.trait-e { font-size: 1.2rem; margin-bottom: 0.25rem; }
+.trait-n { font-size: 0.7rem; font-weight: 700; color: var(--black); }
+
+/* Финал */
+.final-hero { background: linear-gradient(135deg, var(--red), #ff4444); border-radius: 20px; padding: 2.5rem 2rem; text-align: center; color: #fff; margin-bottom: 1.25rem; }
+.fh-emoji { font-size: 4rem; margin-bottom: 0.85rem; }
+.fh-title { font-family: 'Unbounded', sans-serif; font-size: clamp(1.2rem, 3.5vw, 2rem); font-weight: 900; line-height: 1.25; margin-bottom: 0.65rem; }
+.fh-sub { font-size: 0.88rem; color: rgba(255,255,255,0.75); line-height: 1.75; max-width: 480px; margin: 0 auto 1.5rem; }
+.fh-stats { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; }
+.fhs-v { font-family: 'Unbounded', sans-serif; font-size: 1.5rem; font-weight: 900; line-height: 1; margin-bottom: 0.2rem; }
+.fhs-l { font-size: 0.62rem; color: rgba(255,255,255,0.6); }
+.marathon-box { background: #f8f8f8; border: 1px solid var(--border); border-radius: 16px; padding: 1.75rem; text-align: center; }
+.mb-title { font-family: 'Unbounded', sans-serif; font-size: 0.9rem; font-weight: 900; color: var(--black); margin-bottom: 0.65rem; line-height: 1.4; }
+.mb-title span { color: var(--red); }
+.mb-text { font-size: 0.83rem; color: var(--text2); line-height: 1.75; margin-bottom: 1.25rem; }
+.btn-big { display: flex; align-items: center; justify-content: center; gap: 0.5rem; background: var(--red); color: #fff; font-family: 'Unbounded', sans-serif; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.05em; padding: 1.1rem 2rem; border-radius: 12px; border: none; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; width: 100%; text-decoration: none; }
+.btn-big:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(232,0,29,0.35); }
+
+/* Разделитель дорога */
+.road-divider {
+  width: 100%; height: 80px; position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.road-strip {
+  width: 80px; height: 80px; background: #333; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem;
+}
+
+/* Highlight box */
+.highlight { background: linear-gradient(135deg, #fff0f0, #fff); border: 1.5px solid rgba(232,0,29,0.2); border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1rem; font-size: 0.83rem; color: var(--text); line-height: 1.7; }
+.highlight strong { color: var(--black); }
+.highlight em { color: var(--red); font-style: normal; font-weight: 700; }
+
+/* Инфо-ряд */
+.info-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.65rem; margin-bottom: 1.25rem; }
+.info-box { background: #f8f8f8; border-radius: 12px; padding: 1rem; text-align: center; border: 1px solid var(--border); }
+.ib-v { font-family: 'Unbounded', sans-serif; font-size: 1.2rem; font-weight: 900; color: var(--red); line-height: 1; margin-bottom: 0.25rem; }
+.ib-l { font-size: 0.62rem; color: var(--muted); line-height: 1.4; }
+
+/* Подсказка с пином */
+.section-label {
+  position: absolute; top: 2rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.sl-pin { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+.sl-text { font-family: 'Unbounded', sans-serif; font-size: 0.52rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+
+/* Search compare */
+.cs-input { width: 100%; border: 2px solid var(--border); border-radius: 10px; padding: 0.75rem 1rem; font-family: 'Manrope', sans-serif; font-size: 0.85rem; outline: none; transition: border-color 0.2s; color: var(--black); }
+.cs-input:focus { border-color: var(--red); }
+.cs-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.65rem 0; }
+.cs-chip { background: #f5f5f5; border: 1.5px solid #e8e8e8; border-radius: 7px; padding: 0.3rem 0.7rem; font-size: 0.72rem; font-weight: 600; color: var(--text2); cursor: pointer; transition: all 0.15s; }
+.cs-chip:hover { border-color: var(--red); color: var(--red); background: #fff5f5; }
+.picked-row { display: flex; gap: 0.75rem; margin-bottom: 1.25rem; align-items: center; flex-wrap: wrap; }
+.picked-box { flex: 1; min-width: 130px; background: #f5f5f5; border: 2px dashed #d8d8d8; border-radius: 10px; padding: 0.7rem 1rem; font-size: 0.8rem; color: var(--muted); text-align: center; transition: all 0.2s; }
+.picked-box.filled { border-style: solid; border-color: var(--border); color: var(--black); font-weight: 700; background: #fff; }
+.vs-label { font-family: 'Unbounded', sans-serif; font-size: 0.6rem; font-weight: 700; color: var(--muted); }
+
+/* Скролл-индикатор */
+.scroll-hint { text-align: center; padding: 1rem; font-size: 0.72rem; color: var(--muted); animation: bounce2 2s infinite; position: absolute; bottom: 1.5rem; left: 50%; transform: translateX(-50%); }
+@keyframes bounce2 { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(-6px)} }
+
+/* Прогресс-бар вверху */
+.top-bar { position: fixed; top: 0; left: 0; width: 100%; height: 4px; background: #f0f0f0; z-index: 100; }
+.top-bar-fill { height: 100%; background: var(--red); transition: width 0.4s ease; }
+
+/* Имя в шапке */
+.name-tag { position: fixed; top: 8px; right: 1rem; z-index: 101; background: var(--red); color: #fff; font-family: 'Unbounded', sans-serif; font-size: 0.52rem; font-weight: 700; padding: 0.3rem 0.75rem; border-radius: 20px; display: none; }
+</style>
+</head>
+<body>
+
+<div class="top-bar"><div class="top-bar-fill" id="topBar" style="width:0%"></div></div>
+<div class="name-tag" id="nameTag"></div>
+
+<!-- ===== ДЕВОЧКА ===== -->
+<div class="girl-wrap" id="girl" style="display:none;top:20vh;left:50%">
+  <span class="girl-emoji" id="girlEmoji">🧍‍♀️</span>
+  <div class="girl-bubble" id="girlBubble">Начинаем!</div>
+</div>
+
+<!-- ===== ИНТРО ===== -->
+<section id="intro">
+  <div style="max-width:500px;width:100%;position:relative;z-index:1">
+    <div style="font-size:5rem;margin-bottom:0.75rem;animation:bounce2 2s infinite">🌍</div>
+    <div style="font-family:'Unbounded',sans-serif;font-size:0.68rem;font-weight:700;color:var(--red);letter-spacing:0.1em;margin-bottom:0.4rem;text-transform:uppercase">День 1 из 2</div>
+    <h1 class="intro-h">Онлайн:<br><span>подходит<br>ли мне?</span></h1>
+    <p class="intro-sub">Найди своё место в этом мире не интуитивно, а обладая всей информацией.</p>
+    <div style="max-width:320px;margin:0 auto">
+      <input class="name-input" id="nameInput" placeholder="Введи своё имя ✏️" maxlength="18" oninput="checkName()">
+      <br>
+      <button class="btn-start" id="startBtn" onclick="startGame()" disabled>Поехали →</button>
+    </div>
+    <p class="intro-note">Не займёт много времени</p>
+  </div>
+</section>
+
+<!-- ===== ДОРОГА ===== -->
+<div id="roadmap">
+
+<!-- ===== БЛОК 1 ===== -->
+<section class="road-section" id="sec1" data-step="1">
+  <div style="position:absolute;top:1.5rem;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:0.5rem;z-index:20">
+    <div style="width:38px;height:38px;border-radius:50%;background:#E8001D;display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 4px 12px rgba(232,0,29,0.3)">🏢</div>
+    <div style="font-family:'Unbounded',sans-serif;font-size:0.5rem;font-weight:700;letter-spacing:0.15em;color:var(--red);text-transform:uppercase">ОСТАНОВКА 1</div>
+  </div>
+  <div class="block-card" id="card1">
+    
+    <h2 class="block-title">Онлайн — это<br>работа или халява?</h2>
+    <p class="block-sub">Один важный момент — сразу и честно.</p>
+
+    <div style="background:#fffbeb;border:1.5px solid rgba(245,158,11,0.3);border-radius:12px;padding:1rem 1.25rem;margin-bottom:0.75rem">
+      <div style="font-family:'Unbounded',sans-serif;font-size:0.52rem;font-weight:700;color:#d97706;letter-spacing:0.1em;margin-bottom:0.45rem">МИФ, КОТОРЫЙ МЕШАЕТ НАЧАТЬ</div>
+      <div style="font-size:0.88rem;font-weight:700;color:var(--black);margin-bottom:0.35rem">«Онлайн — это легко, можно работать когда хочешь»</div>
+      <div style="font-size:0.75rem;color:var(--text2);line-height:1.6">Именно так думает большинство — до того как попробует</div>
+    </div>
+
+    <div style="background:linear-gradient(135deg,#f0fdf4,#fff);border:1.5px solid rgba(16,185,129,0.25);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.25rem">
+      <div style="font-family:'Unbounded',sans-serif;font-size:0.52rem;font-weight:700;color:#059669;letter-spacing:0.1em;margin-bottom:0.45rem">РЕАЛЬНОСТЬ</div>
+      <div style="font-size:0.88rem;font-weight:700;color:var(--black);margin-bottom:0.4rem">Онлайн — та же работа. Без офиса и без начальника.</div>
+      <div style="font-size:0.75rem;color:var(--text2);line-height:1.65">Ты так же ставишь дедлайны, общаешься с клиентами, несёшь ответственность. Но решаешь сам: когда, откуда и с кем. Сам решаешь — сколько тебе нужно денег.</div>
+    </div>
+
+    <div class="compare-row">
+      <div class="compare-box left">
+        <div class="cb-emoji">🏢</div>
+        <div class="cb-title">ОФИС</div>
+        <div class="cb-row"><span>⏰</span>График 9–18, без вариантов</div>
+        <div class="cb-row"><span>💰</span>Потолок по зарплате</div>
+        <div class="cb-row"><span>🙋</span>Отпрашиваться к врачу</div>
+        <div class="cb-row"><span>😤</span>Начальник решает всё</div>
+        <div class="cb-row"><span>📉</span>Один оклад — один результат</div>
+      </div>
+      <div class="compare-box right">
+        <div class="cb-emoji">💻</div>
+        <div class="cb-title" style="color:var(--red)">ОНЛАЙН</div>
+        <div class="cb-row"><span>✅</span>График — сам решаешь</div>
+        <div class="cb-row"><span>📈</span>Доход — сам решаешь, без потолка и без лет ожидания повышения</div>
+        <div class="cb-row"><span>🏥</span>К врачу, фитнес, куда угодно — без объяснений</div>
+        <div class="cb-row"><span>👑</span>Сам себе хозяин</div>
+        <div class="cb-row"><span>🚀</span>Больше клиентов = больше денег</div>
+      </div>
+    </div>
+
+    <div class="highlight" style="margin-top:1rem">
+      <strong>Правильный вопрос не «подходит ли мне онлайн»</strong> — онлайн подходит любому кто готов брать ответственность за доход. Правильный вопрос: <em>«Какая именно профессия в онлайне подходит мне?»</em>
+    </div>
+
+    <div style="background:linear-gradient(135deg,#fff0f0,#fff);border:1.5px solid rgba(232,0,29,0.2);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:0.88rem;font-weight:700;color:var(--black);text-align:center">Сейчас ты сам найдёшь ответ на этот вопрос 👇</div>
+
+  </div>
+  <div class="scroll-hint">↓ листай вниз</div>
+</section>
+
+
+<!-- ===== ВСТАВКА САШИ 1 ===== -->
+<section style="background:linear-gradient(135deg,#fff5f5,#fff);padding:3rem 1.5rem;position:relative;z-index:10">
+  <div style="max-width:680px;margin:0 auto">
+    <!-- Аватар Саши -->
+    <div style="display:flex;align-items:center;gap:0.85rem;margin-bottom:1.25rem">
+      <div style="width:52px;height:52px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;box-shadow:0 4px 12px rgba(232,0,29,0.25)">👩</div>
+      <div>
+        <div style="font-family:'Unbounded',sans-serif;font-size:0.62rem;font-weight:700;color:var(--black)">Александра Самородова</div>
+        <div style="font-size:0.68rem;color:var(--muted)">8 лет в рекламе · основатель школы</div>
+      </div>
+      <div style="margin-left:auto;background:var(--red);color:#fff;font-family:'Unbounded',sans-serif;font-size:0.48rem;font-weight:700;padding:0.25rem 0.65rem;border-radius:20px;white-space:nowrap">МЫСЛИ ВСЛУХ</div>
+    </div>
+
+    <div style="background:#fff;border:1.5px solid rgba(232,0,29,0.15);border-radius:18px;padding:1.75rem;box-shadow:0 4px 24px rgba(0,0,0,0.05)">
+      <div style="font-size:0.95rem;font-weight:700;color:var(--black);line-height:1.55;margin-bottom:1rem">
+        Онлайн подходит каждому — с одной стороны.
+      </div>
+      <div style="font-size:0.84rem;color:var(--text2);line-height:1.8;margin-bottom:1.1rem">
+        Подходит ли вам быть юристом? Да — если вы получите эти навыки и будете их применять. Подходит ли вам быть бухгалтером? Да — если вы этому научитесь. Онлайн работает точно так же. Вопрос не «подходит ли мне онлайн» — вопрос в том, <strong style="color:var(--black)">какие именно навыки в онлайне вы хотите развить</strong>.
+      </div>
+      <div style="font-size:0.84rem;color:var(--text2);line-height:1.8;margin-bottom:1.25rem">
+        Для меня лично критерии выбора очень простые: <strong style="color:var(--black)">прибыльно, стабильно, максимально актуально</strong>. Если в какой-то сфере есть деньги и они продолжают расти — мне туда. Онлайн соответствует всем трём критериям одновременно.
+      </div>
+
+      <!-- Статистика -->
+      <div style="background:#f8f8f8;border-radius:14px;padding:1.1rem 1.25rem;margin-bottom:1.1rem">
+        <div style="font-family:'Unbounded',sans-serif;font-size:0.5rem;font-weight:700;color:var(--muted);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:0.85rem">ОФИЦИАЛЬНАЯ СТАТИСТИКА</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0.65rem">
+          <div style="background:#fff;border-radius:10px;padding:0.75rem;text-align:center;border:1px solid var(--border)">
+            <div style="font-family:'Unbounded',sans-serif;font-size:1.1rem;font-weight:900;color:var(--red);line-height:1;margin-bottom:0.25rem">$102B</div>
+            <div style="font-size:0.6rem;color:var(--muted);line-height:1.4">Рынок фриланса России к 2025 году (PwC)</div>
+          </div>
+          <div style="background:#fff;border-radius:10px;padding:0.75rem;text-align:center;border:1px solid var(--border)">
+            <div style="font-family:'Unbounded',sans-serif;font-size:1.1rem;font-weight:900;color:var(--red);line-height:1;margin-bottom:0.25rem">+25%</div>
+            <div style="font-size:0.6rem;color:var(--muted);line-height:1.4">Рост доходов фрилансеров за 2025 год (Solar Staff)</div>
+          </div>
+          <div style="background:#fff;border-radius:10px;padding:0.75rem;text-align:center;border:1px solid var(--border)">
+            <div style="font-family:'Unbounded',sans-serif;font-size:1.1rem;font-weight:900;color:var(--red);line-height:1;margin-bottom:0.25rem">12 млн</div>
+            <div style="font-size:0.6rem;color:var(--muted);line-height:1.4">Самозанятых в России к концу 2024 (ФНС)</div>
+          </div>
+          <div style="background:var(--red);border-radius:10px;padding:0.75rem;text-align:center;border:1px solid var(--red)">
+            <div style="font-family:'Unbounded',sans-serif;font-size:1.1rem;font-weight:900;color:#fff;line-height:1;margin-bottom:0.25rem">80%</div>
+            <div style="font-size:0.6rem;color:rgba(255,255,255,0.85);line-height:1.4">Компаний считают найм фрилансеров выгоднее штата (PwC)</div>
+          </div>
+        </div>
+        <div style="margin-top:0.75rem;font-size:0.68rem;color:var(--muted);font-style:italic">Источники: PwC «Gig-экономика», Solar Staff 2025, ФНС России, Forbes.ru, РБК Тренды</div>
+      </div>
+
+      <div style="font-size:0.84rem;color:var(--text2);line-height:1.8;border-left:3px solid var(--red);padding-left:1rem;font-style:italic">
+        Онлайн — это не тренд который пройдёт. Это новая экономическая реальность. Россия входит в топ-10 стран по объёму рынка фриланса. Число самозанятых растёт каждый год. Деньги здесь есть — и их становится больше.
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- ===== БЛОК: ПОЧЕМУ ОНЛАЙН — СТАТИСТИКА ===== -->
+<section style="background:#fff;padding:0 1.5rem;position:relative;z-index:10">
+  <div style="max-width:680px;margin:0 auto;padding:3rem 0">
+
+    <div style="text-align:center;margin-bottom:2rem">
+      <div style="display:inline-block;background:#f8f8f8;border:1.5px solid var(--border);border-radius:20px;padding:0.35rem 1rem;font-family:'Unbounded',sans-serif;font-size:0.5rem;font-weight:700;letter-spacing:0.15em;color:var(--muted);text-transform:uppercase;margin-bottom:1rem">ОФИЦИАЛЬНАЯ АНАЛИТИКА</div>
+      <h2 style="font-family:'Unbounded',sans-serif;font-size:clamp(1.2rem,3.5vw,1.8rem);font-weight:900;color:var(--black);line-height:1.25;margin-bottom:0.6rem">Онлайн — это<br>не просто удобнее.<br><span style="color:var(--red)">Это выгоднее.</span></h2>
+      <p style="font-size:0.85rem;color:var(--text2);line-height:1.7;max-width:480px;margin:0 auto">Сравним рынок офлайн-профессий и онлайн-профессий. Посмотрим где деньги.</p>
+    </div>
+
+    <!-- РЫНОК: ОФЛАЙН VS ОНЛАЙН -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem">
+      <!-- ОФЛАЙН -->
+      <div style="background:#f8f8f8;border:1px solid var(--border);border-radius:16px;padding:1.25rem">
+        <div style="font-family:'Unbounded',sans-serif;font-size:0.6rem;font-weight:700;color:var(--text2);margin-bottom:1rem;text-align:center">🏢 ОФЛАЙН-РЫНОК</div>
+        <div style="display:flex;flex-direction:column;gap:0.65rem">
+          <div style="background:#fff;border-radius:10px;padding:0.75rem">
+            <div style="font-size:0.62rem;color:var(--muted);margin-bottom:0.2rem">Средняя зарплата РФ</div>
+            <div style="font-family:'Unbounded',sans-serif;font-size:1rem;font-weight:900;color:var(--text2)">93 000 ₽</div>
+            <div style="font-size:0.58rem;color:var(--muted)">Росстат, Q3 2025</div>
+          </div>
+          <div style="background:#fff;border-radius:10px;padding:0.75rem">
+            <div style="font-size:0.62rem;color:var(--muted);margin-bottom:0.2rem">Рост зарплат за год</div>
+            <div style="font-family:'Unbounded',sans-serif;font-size:1rem;font-weight:900;color:var(--text2)">+9–12%</div>
+            <div style="font-size:0.58rem;color:var(--muted)">в среднем по найму</div>
+          </div>
+          <div style="background:#fff;border-radius:10px;padding:0.75rem">
+            <div style="font-size:0.62rem;color:var(--muted);margin-bottom:0.2rem">Потолок дохода</div>
+            <div style="font-family:'Unbounded',sans-serif;font-size:0.85rem;font-weight:700;color:var(--text2)">Фиксирован</div>
+            <div style="font-size:0.58rem;color:var(--muted)">зависит от работодателя</div>
+          </div>
+          <div style="background:#fff;border-radius:10px;padding:0.75rem">
+            <div style="font-size:0.62rem;color:var(--muted);margin-bottom:0.2rem">Клиентов на специалиста</div>
+            <div style="font-family:'Unbounded',sans-serif;font-size:0.85rem;font-weight:700;color:var(--text2)">1 работодатель</div>
+            <div style="font-size:0.58rem;color:var(--muted)">уволили — остался ни с чем</div>
+          </div>
+        </div>
+      </div>
+      <!-- ОНЛАЙН -->
+      <div style="background:linear-gradient(135deg,#fff0f0,#fff);border:1.5px solid rgba(232,0,29,0.2);border-radius:16px;padding:1.25rem">
+        <div style="font-family:'Unbounded',sans-serif;font-size:0.6rem;font-weight:700;color:var(--red);margin-bottom:0.35rem;text-align:center">💻 ОНЛАЙН-РЫНОК</div>
+        <div style="font-size:0.62rem;color:var(--muted);text-align:center;margin-bottom:0.85rem;line-height:1.4">Средние официальные доходы</div>
+        <div style="display:flex;flex-direction:column;gap:0.65rem">
+          <div style="background:#fff;border-radius:10px;padding:0.75rem;border:1px solid rgba(232,0,29,0.1)">
+            <div style="font-size:0.62rem;color:var(--muted);margin-bottom:0.2rem">Маркетолог онлайн (средний)</div>
+            <div style="font-family:'Unbounded',sans-serif;font-size:1rem;font-weight:900;color:var(--red)">119 000 ₽</div>
+            <div style="font-size:0.58rem;color:var(--muted)">+54% за год · Solar Staff 2025</div>
+          </div>
+          <div style="background:#fff;border-radius:10px;padding:0.75rem;border:1px solid rgba(232,0,29,0.1)">
+            <div style="font-size:0.62rem;color:var(--muted);margin-bottom:0.2rem">Менеджер по рекламе (e-com)</div>
+            <div style="font-family:'Unbounded',sans-serif;font-size:1rem;font-weight:900;color:var(--red)">213 000 ₽</div>
+            <div style="font-size:0.58rem;color:var(--muted)">+32% за год · Solar Staff 2025</div>
+          </div>
+          <div style="background:#fff;border-radius:10px;padding:0.75rem;border:1px solid rgba(232,0,29,0.1)">
+            <div style="font-size:0.62rem;color:var(--muted);margin-bottom:0.2rem">Senior маркетолог в digital</div>
+            <div style="font-family:'Unbounded',sans-serif;font-size:1rem;font-weight:900;color:var(--red)">250 000 ₽</div>
+            <div style="font-size:0.58rem;color:var(--muted)">и выше · RealHR Q2 2025, Москва</div>
+          </div>
+          <div style="background:#fff;border-radius:10px;padding:0.75rem;border:1px solid rgba(232,0,29,0.1)">
+            <div style="font-size:0.62rem;color:var(--muted);margin-bottom:0.2rem">Клиентов на специалиста</div>
+            <div style="font-family:'Unbounded',sans-serif;font-size:0.85rem;font-weight:700;color:var(--red)">3–10+ клиентов</div>
+            <div style="font-size:0.58rem;color:var(--muted)">диверсификация дохода</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- КЛЮЧЕВЫЕ ЦИФРЫ РЫНКА -->
+    <div style="background:var(--black);border-radius:16px;padding:1.35rem 1.5rem;margin-bottom:1.25rem">
+      <div style="font-family:'Unbounded',sans-serif;font-size:0.52rem;font-weight:700;color:rgba(255,255,255,0.45);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:1rem">ЦИФРЫ КОТОРЫЕ ВСЁ ОБЪЯСНЯЮТ</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0.75rem">
+        <div style="text-align:center">
+          <div style="font-family:'Unbounded',sans-serif;font-size:1.3rem;font-weight:900;color:var(--red);line-height:1;margin-bottom:0.3rem">$102B</div>
+          <div style="font-size:0.6rem;color:rgba(255,255,255,0.5);line-height:1.35">Рынок онлайн-фриланса России к 2025 (PwC)</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-family:'Unbounded',sans-serif;font-size:1.3rem;font-weight:900;color:var(--red);line-height:1;margin-bottom:0.3rem">12 млн</div>
+          <div style="font-size:0.6rem;color:rgba(255,255,255,0.5);line-height:1.35">Самозанятых в России — рост в 6× за 2 года (ФНС)</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-family:'Unbounded',sans-serif;font-size:1.3rem;font-weight:900;color:var(--red);line-height:1;margin-bottom:0.3rem">80%</div>
+          <div style="font-size:0.6rem;color:rgba(255,255,255,0.5);line-height:1.35">Компаний считают фрилансеров выгоднее штата (PwC)</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-family:'Unbounded',sans-serif;font-size:1.3rem;font-weight:900;color:var(--red);line-height:1;margin-bottom:0.3rem">×1.5–3</div>
+          <div style="font-size:0.6rem;color:rgba(255,255,255,0.5);line-height:1.35">Разница в доходе онлайн vs офлайн для одной профессии</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ВЫВОД -->
+    <div style="background:linear-gradient(135deg,#fff0f0,#fff);border:1.5px solid rgba(232,0,29,0.2);border-radius:14px;padding:1.1rem 1.25rem;margin-bottom:1.25rem">
+      <div style="font-size:0.88rem;font-weight:700;color:var(--black);margin-bottom:0.5rem">Вывод простой:</div>
+      <div style="font-size:0.82rem;color:var(--text2);line-height:1.75">В онлайне тот же специалист зарабатывает в <strong style="color:var(--red)">1.5–3 раза больше</strong> чем в офлайне — потому что нет потолка, можно вести 3–10 клиентов одновременно и не зависеть от одного работодателя. Рост доходов онлайн-специалистов <strong style="color:var(--black)">+25–54% в год</strong> против +9–12% у офлайн-коллег. Цифры выше — <em style="font-style:normal;color:var(--muted)">официальная средняя статистика по рынку</em>. Реальный потолок в онлайне не ограничен ничем.</div>
+    </div>
+
+    <!-- ДЛЯ МАМ -->
+    <div style="background:linear-gradient(135deg,#fdf2f8,#fff);border:1.5px solid rgba(236,72,153,0.2);border-radius:16px;padding:1.35rem 1.5rem">
+      <div style="font-family:'Unbounded',sans-serif;font-size:0.55rem;font-weight:700;color:#be185d;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:0.85rem">ОСОБЕННО ВАЖНО — ДЛЯ МАМ</div>
+      <div style="font-size:0.88rem;font-weight:700;color:var(--black);margin-bottom:0.65rem;line-height:1.45">У женщин-мам с офлайном просто нет нормальных вариантов.</div>
+      <div style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem">
+        <div style="display:flex;gap:0.5rem;font-size:0.78rem;color:var(--text2);line-height:1.55;align-items:flex-start"><span style="flex-shrink:0">😤</span><span>Начальник не поймёт что ребёнок заболел и нужно срочно уйти</span></div>
+        <div style="display:flex;gap:0.5rem;font-size:0.78rem;color:var(--text2);line-height:1.55;align-items:flex-start"><span style="flex-shrink:0">📉</span><span>После декрета на прежнее место — чаще всего с понижением или вообще никак</span></div>
+        <div style="display:flex;gap:0.5rem;font-size:0.78rem;color:var(--text2);line-height:1.55;align-items:flex-start"><span style="flex-shrink:0">⏰</span><span>График 9–18 — не успеваешь ни на секцию, ни к врачу, ни просто быть рядом</span></div>
+        <div style="display:flex;gap:0.5rem;font-size:0.78rem;color:var(--text2);line-height:1.55;align-items:flex-start"><span style="flex-shrink:0">💰</span><span>Карьерный рост для молодых мам в офлайне — миф. Повышения ждут годами.</span></div>
+      </div>
+      <div style="background:#fff;border:1px solid rgba(236,72,153,0.15);border-radius:10px;padding:0.85rem 1rem;font-size:0.82rem;color:var(--text);line-height:1.7">
+        Онлайн-профессия — <strong style="color:var(--black)">единственный вариант где ты можешь быть мамой и профессионалом одновременно</strong>. Сам график. Сам доход. Рядом с ребёнком.
+      </div>
+      <button class="sasha-btn" onclick="openSashaModal('online')">👩 Что думает Александра →</button>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ===== ВСТАВКА САШИ 2 ===== -->
+<section style="background:linear-gradient(135deg,#f8f8f8,#fff);padding:3rem 1.5rem;position:relative;z-index:10">
+  <div style="max-width:680px;margin:0 auto">
+    <div style="display:flex;align-items:center;gap:0.85rem;margin-bottom:1.25rem">
+      <div style="width:52px;height:52px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;box-shadow:0 4px 12px rgba(232,0,29,0.25)">👩</div>
+      <div>
+        <div style="font-family:'Unbounded',sans-serif;font-size:0.62rem;font-weight:700;color:var(--black)">Александра Самородова</div>
+        <div style="font-size:0.68rem;color:var(--muted)">8 лет в рекламе · основатель школы</div>
+      </div>
+      <div style="margin-left:auto;background:#111;color:#fff;font-family:'Unbounded',sans-serif;font-size:0.48rem;font-weight:700;padding:0.25rem 0.65rem;border-radius:20px;white-space:nowrap">ЧЕСТНО</div>
+    </div>
+
+    <div style="background:#fff;border:1.5px solid rgba(0,0,0,0.08);border-radius:18px;padding:1.75rem;box-shadow:0 4px 24px rgba(0,0,0,0.05)">
+      <div style="font-size:0.95rem;font-weight:700;color:var(--black);line-height:1.55;margin-bottom:1rem">
+        Но давай честно — кому онлайн действительно не подойдёт
+      </div>
+      <div style="font-size:0.84rem;color:var(--text2);line-height:1.8;margin-bottom:1.25rem">
+        Я много лет обучаю людей и вижу закономерность: онлайн не даётся тем, кто привык что за них думают. Если человек ждёт пока ему поставят задачу, объяснят каждый шаг и скажут «молодец» — в онлайне ему будет некомфортно.
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1.25rem">
+        <div style="background:#fff5f5;border:1.5px solid rgba(232,0,29,0.15);border-radius:12px;padding:1rem">
+          <div style="font-family:'Unbounded',sans-serif;font-size:0.55rem;font-weight:700;color:var(--red);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.65rem">СЛОЖНО БУДЕТ ЕСЛИ:</div>
+          <div style="font-size:0.75rem;color:var(--text2);line-height:1.65;display:flex;flex-direction:column;gap:0.4rem">
+            <div>😔 Не можешь организовать день без внешнего контроля</div>
+            <div>😔 Ждёшь пока кто-то скажет что делать</div>
+            <div>😔 Боишься самому искать клиентов — хочется чтобы они сами приходили</div>
+            <div>😔 Плохой результат — «не моя проблема»</div>
+            <div>😔 Нет желания учиться и обновлять знания</div>
+          </div>
+        </div>
+        <div style="background:#f0fdf4;border:1.5px solid rgba(16,185,129,0.2);border-radius:12px;padding:1rem">
+          <div style="font-family:'Unbounded',sans-serif;font-size:0.55rem;font-weight:700;color:#059669;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.65rem">ЛЕГКО БУДЕТ ЕСЛИ:</div>
+          <div style="font-size:0.75rem;color:var(--text2);line-height:1.65;display:flex;flex-direction:column;gap:0.4rem">
+            <div>✅ Умеешь сам ставить себе задачи и выполнять их</div>
+            <div>✅ Готов(а) брать ответственность за результат</div>
+            <div>✅ Не боишься общаться с людьми и предлагать услуги</div>
+            <div>✅ Хочешь зарабатывать больше — готова(ов) работать лучше</div>
+            <div>✅ Любишь учиться и не боишься новых инструментов</div>
+            <div>✅ Результат важнее процесса ради процесса</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:linear-gradient(135deg,#fff0f0,#fff);border:1.5px solid rgba(232,0,29,0.2);border-radius:10px;padding:0.85rem 1rem;font-size:0.82rem;color:var(--text);line-height:1.7;font-style:italic">
+        Онлайн — это не про то что «сижу дома и деньги сами приходят». Это та же профессия, та же ответственность. Просто без офиса и без потолка. Если ты готова(ов) работать на себя — онлайн даст тебе больше чем любой найм.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== КНОПКА-ТИЗЕР К СОРТИРОВКЕ ===== -->
+<section style="background:#fff;padding:2rem 1.5rem;position:relative;z-index:10">
+  <div style="max-width:680px;margin:0 auto;text-align:center">
+    <button onclick="goToSort()" style="display:inline-flex;align-items:center;gap:0.75rem;background:var(--black);color:#fff;font-family:'Unbounded',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:0.04em;padding:1.1rem 2rem;border-radius:14px;border:none;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;line-height:1.4;text-align:left" onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 28px rgba(0,0,0,0.2)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+      <span style="font-size:1.5rem;flex-shrink:0">🎮</span>
+      <span>Все ли профессии в онлайне<br>являются профессиями — проверь себя</span>
+      <span style="font-size:1rem;flex-shrink:0;opacity:0.6">→</span>
+    </button>
+  </div>
+</section>
+
+<!-- ===== БЛОК: СОРТИРОВКА ===== -->
+<section class="road-section" id="secSort" data-step="sort" style="background:#fff;display:none">
+  <div style="position:absolute;top:1.5rem;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:0.5rem;z-index:20">
+    <div style="width:38px;height:38px;border-radius:50%;background:#f97316;display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 4px 12px rgba(249,115,22,0.3)">🎮</div>
+    <div style="font-family:'Unbounded',sans-serif;font-size:0.5rem;font-weight:700;letter-spacing:0.15em;color:#ea580c;text-transform:uppercase">АКТИВНОСТЬ</div>
+  </div>
+  <div class="block-card" id="cardSort" style="max-width:720px">
+    <div class="block-num" style="color:#ea580c">АКТИВНОСТЬ · РАЗБЕРИСЬ СРАЗУ</div>
+    <h2 class="block-title">Подработка или<br>профессия?</h2>
+    <button class="sasha-btn" onclick="openSashaModal('sort')">👩 Что думает Александра →</button>
+    <p class="block-sub">Перед тобой реальные онлайн-занятия. Брось каждую карточку в нужную корзину — и узнай правильный ответ с объяснением.</p>
+
+    <!-- КОРЗИНЫ -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem" id="baskets">
+      <div id="basketWork" class="sort-basket"
+        ondragover="onDragOver(event,this)"
+        ondragleave="onDragLeave(this)"
+        ondrop="onDrop(event,'work',this)"
+        onclick="tapBasket('work')">
+        <div style="font-size:2rem;margin-bottom:0.4rem">💸</div>
+        <div style="font-family:'Unbounded',sans-serif;font-size:0.62rem;font-weight:700;color:#92400e">ПОДРАБОТКА</div>
+        <div style="font-size:0.7rem;color:var(--muted);margin-top:0.25rem">Здесь и сейчас</div>
+        <div id="workCount" style="font-family:'Unbounded',sans-serif;font-size:0.85rem;font-weight:900;color:#d97706;margin-top:0.5rem">0</div>
+      </div>
+      <div id="basketProf" class="sort-basket"
+        ondragover="onDragOver(event,this)"
+        ondragleave="onDragLeave(this)"
+        ondrop="onDrop(event,'prof',this)"
+        onclick="tapBasket('prof')">
+        <div style="font-size:2rem;margin-bottom:0.4rem">🚀</div>
+        <div style="font-family:'Unbounded',sans-serif;font-size:0.62rem;font-weight:700;color:var(--red)">ПРОФЕССИЯ</div>
+        <div style="font-size:0.7rem;color:var(--muted);margin-top:0.25rem">Растёт вместе с тобой</div>
+        <div id="profCount" style="font-family:'Unbounded',sans-serif;font-size:0.85rem;font-weight:900;color:var(--red);margin-top:0.5rem">0</div>
+      </div>
+    </div>
+
+    <!-- ПОДСКАЗКА ДЛЯ МОБИЛЬНЫХ -->
+    <div id="tapHint" style="background:#f8f8f8;border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.85rem;font-size:0.72rem;color:var(--muted);text-align:center;margin-bottom:1rem">
+      👆 Нажми на карточку, затем выбери корзину. Или перетащи.
+    </div>
+
+    <!-- КАРТОЧКИ ДЛЯ СОРТИРОВКИ -->
+    <div id="sortCards" style="display:flex;flex-wrap:wrap;gap:0.65rem;margin-bottom:1.25rem;min-height:60px"></div>
+
+    <!-- ОБРАТНАЯ СВЯЗЬ -->
+    <div id="sortFeedback" style="display:none;animation:cardIn 0.3s ease both"></div>
+
+    <!-- ИТОГ -->
+    <div id="sortResult" style="display:none"></div>
+
+    <!-- КНОПКА ДАЛЬШЕ — всегда видна -->
+    <div style="margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--border);text-align:center">
+      <p style="font-size:0.75rem;color:var(--muted);margin-bottom:0.85rem">Можно не завершать всё — просто иди дальше</p>
+      <button class="btn btn-red" onclick="goFromSort()">Дальше — подходит ли онлайн мне? →</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.sort-basket {
+  background: #f8f8f8; border: 2.5px dashed #e0e0e0;
+  border-radius: 16px; padding: 1.25rem; text-align: center;
+  transition: all 0.2s; cursor: pointer; min-height: 120px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.sort-basket:hover { border-color: #bbb; }
+.sort-basket.drag-over { border-color: var(--red); background: #fff5f5; transform: scale(1.02); }
+.sort-basket.tap-active { border-color: var(--red); background: #fff0f0; transform: scale(1.03); box-shadow: 0 4px 16px rgba(232,0,29,0.15); }
+.sort-card {
+  background: #fff; border: 2px solid var(--border);
+  border-radius: 12px; padding: 0.85rem 1rem;
+  cursor: grab; transition: all 0.2s; user-select: none;
+  display: flex; align-items: flex-start; gap: 0.65rem;
+  width: calc(50% - 0.35rem);
+}
+@media(max-width:500px){ .sort-card { width: 100%; } }
+.sort-card:hover { border-color: #bbb; transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+.sort-card.selected { border-color: var(--red); background: #fff5f5; }
+.sort-card.done { opacity: 0.35; cursor: not-allowed; pointer-events: none; transform: none; }
+.sort-card.correct { border-color: #10b981 !important; background: #f0fdf4 !important; }
+.sort-card.wrong { border-color: #ef4444 !important; background: #fff5f5 !important; }
+.sc-emoji { font-size: 1.5rem; flex-shrink: 0; }
+.sc-title { font-size: 0.8rem; font-weight: 700; color: var(--black); line-height: 1.35; margin-bottom: 0.2rem; }
+.sc-sub { font-size: 0.65rem; color: var(--muted); line-height: 1.35; }
+.fb-box { border-radius: 14px; padding: 1.1rem 1.25rem; margin-bottom: 0.6rem; }
+.fb-box.correct { background: #f0fdf4; border: 1.5px solid rgba(16,185,129,0.3); }
+.fb-box.wrong { background: #fff5f5; border: 1.5px solid rgba(239,68,68,0.3); }
+.fb-verdict { font-family: 'Unbounded', sans-serif; font-size: 0.58rem; font-weight: 700; margin-bottom: 0.45rem; }
+.fb-title { font-size: 0.85rem; font-weight: 700; color: var(--black); margin-bottom: 0.35rem; }
+.fb-text { font-size: 0.78rem; color: var(--text2); line-height: 1.65; }
+.fb-criterion { display: flex; gap: 0.35rem; font-size: 0.72rem; color: var(--text2); margin-top: 0.3rem; }
+</style>
+
+<script>
+const SORT_CARDS = [
+  { id:'sc1', e:'🖼️', title:'Карточки товаров для маркетплейсов', sub:'Инфографика для Wildberries/Ozon по шаблону',
+    answer:'work', short:'Подработка',
+    why:'Один узкий повторяющийся функционал. Один шаблон — одна карточка — 300–600 ₽. Чтобы заработать 100К нужны сотни карточек в месяц. Ничего не меняется, не растёт.',
+    criteria:['❌ Один функционал, не требует решений','❌ Однотипно — как раздать листовки','❌ Доход ограничен скоростью рук','❌ ИИ заменяет уже сейчас'] },
+  { id:'sc2', e:'📣', title:'Маркетолог в сфере рекламы', sub:'Стратегия, закупка, офлайн, UGC, контент',
+    answer:'prof', short:'Профессия',
+    why:'Широкий функционал — принимаешь решения о рекламных бюджетах, строишь стратегию, влияешь на продажи клиента. Чем больше инструментов — тем выше доход. Растёт годами.',
+    criteria:['✅ Обширный функционал, постоянные решения','✅ Прямо влияешь на результат клиента в деньгах','✅ 10+ видов услуг с одного клиента','✅ ИИ не заменит — слишком сложно и ответственно'] },
+  { id:'sc3', e:'✍️', title:'Написание текстов по заданию', sub:'Статьи, посты, описания по ТЗ',
+    answer:'work', short:'Подработка',
+    why:'Берёшь ТЗ, пишешь текст, получаешь 500–2000 ₽. Завтра другое ТЗ — снова то же самое. Ты исполнитель, а не специалист. ИИ пишет большинство таких текстов уже сейчас.',
+    criteria:['❌ Исполнитель — не принимаешь решений','❌ Один в один повторяется каждый раз','❌ ChatGPT делает это за секунды','❌ Доход не растёт с твоим опытом'] },
+  { id:'sc4', e:'🎬', title:'Продюсер онлайн-школ', sub:'Запускает курсы, управляет командой, строит воронки',
+    answer:'prof', short:'Профессия',
+    why:'Принимаешь стратегические решения о запуске, управляешь командой, несёшь ответственность за результат проекта. Каждый новый запуск — новые навыки. Потолок высокий.',
+    criteria:['✅ Постоянные решения на всех уровнях','✅ Напрямую влияешь на доход проекта','✅ Каждый запуск уникален — ты растёшь','✅ ИИ не управляет командой и не берёт ответственность'] },
+  { id:'sc5', e:'📊', title:'Заполнение таблиц и баз данных', sub:'Ввод данных, парсинг, обработка',
+    answer:'work', short:'Подработка',
+    why:'Механический повторяющийся труд. Заполнил — получил деньги. Никакого роста, никаких решений. Полностью автоматизируется.',
+    criteria:['❌ Чистая механика без решений','❌ Автоматизируется на 100%','❌ Нет роста с опытом','❌ Всегда одно и то же'] },
+  { id:'sc6', e:'🔍', title:'SEO-специалист', sub:'Продвигает сайты в поиске, строит стратегию',
+    answer:'prof', short:'Профессия',
+    why:'Анализируешь конкурентов, строишь стратегию продвижения, работаешь с техническими и контентными задачами. Результат виден через месяцы — ты принимаешь много решений.',
+    criteria:['✅ Стратегия и постоянные решения','✅ Видишь картину целиком','✅ Накапливаешь экспертизу','⚠️ Но ИИ-поиск давит — рынок меняется'] },
+  { id:'sc7', e:'🎥', title:'Съёмка UGC-роликов', sub:'Снимаю видео по брифу бренда на смартфон',
+    answer:'work', short:'Подработка',
+    why:'Берёшь бриф, снимаешь ролик, получаешь 1000–5000 ₽. Повторяется по одной схеме. Это хорошая отправная точка, но не профессия — потолок доходит быстро.',
+    criteria:['❌ Один формат — один ролик — фикс оплата','❌ Функционал не расширяется','❌ Доход ограничен количеством роликов','💡 Но хороший старт для роста в маркетинг'] },
+  { id:'sc8', e:'📱', title:'SMM-специалист с базовым ведением', sub:'Посты, сторис, контент-план по шаблону',
+    answer:'work', short:'Подработка',
+    why:'Базовый SMM — это создание контента по шаблону без влияния на стратегию клиента. ИИ уже делает это лучше. Без роста в маркетинг — это подработка, не профессия.',
+    criteria:['❌ Шаблонный повторяющийся контент','❌ Не влияешь на продажи клиента','❌ ИИ заменяет базовый SMM','💡 SMM с маркетинговым мышлением — уже другое'] },
+  { id:'sc9', e:'🎯', title:'Таргетолог по одной платформе', sub:'Настройка рекламных кабинетов ВКонтакте',
+    answer:'work', short:'Подработка',
+    why:'Один инструмент — одна платформа. В 2022 году заблокировали Instagram — таргетологи остались без работы. Узкий функционал без стратегии — это подработка.',
+    criteria:['❌ Один инструмент = уязвимость','❌ Нет стратегии — только кабинет','❌ При блокировке платформы теряешь навык','💡 Таргет как часть комплекса — уже профессиональнее'] },
+  { id:'sc10', e:'💻', title:'Разработчик на заказ (джун)', sub:'Простые сайты и лендинги по шаблонам',
+    answer:'work', short:'Подработка',
+    why:'Простые типовые задачи по шаблонам — это ещё не профессия разработчика. Чем более шаблонно, тем быстрее это автоматизируется. ИИ уже собирает такие сайты.',
+    criteria:['❌ Шаблонный повторяющийся функционал','❌ Нет собственных решений — копирование','❌ ИИ-конструкторы заменяют','💡 Опытный разработчик с архитектурой — это уже профессия'] },
+];
+
+let sortSelected = null;
+let sortBasketSelected = null;
+let sortDone = new Set();
+let sortScores = { correct: 0, wrong: 0 };
+let currentSortCard = null;
+
+function initSort() {
+  sortSelected = null; sortBasketSelected = null;
+  sortDone = new Set(); sortScores = { correct:0, wrong:0 };
+  renderSortCards();
+  safeText('workCount', '0');
+  safeText('profCount', '0');
+  safeStyle('sortFeedback', 'display', 'none');
+  safeStyle('sortResult', 'display', 'none');
+  // Touch: добавляем passive:false чтобы можно было preventDefault при перетаскивании
+  document.removeEventListener('touchmove', _sortTouchMove);
+  document.addEventListener('touchmove', _sortTouchMove, { passive: false });
+}
+
+function _sortTouchMove(e) {
+  if (touchCard) onTouchMove(e);
+}
+
+function renderSortCards() {
+  document.getElementById('sortCards').innerHTML = SORT_CARDS.map(c => `
+    <div class="sort-card" id="${c.id}"
+      draggable="true"
+      ondragstart="startDrag(event,'${c.id}')"
+      onclick="selectCard('${c.id}')"
+      ontouchstart="onTouchStart(event,'${c.id}')"
+      ontouchend="onTouchEnd(event)">
+      <div class="sc-emoji">${c.e}</div>
+      <div>
+        <div class="sc-title">${c.title}</div>
+        <div class="sc-sub">${c.sub}</div>
+      </div>
+    </div>`).join('');
+}
+
+function selectCard(id) {
+  if (sortDone.has(id)) return;
+  if (sortSelected) document.getElementById(sortSelected)?.classList.remove('selected');
+  if (sortSelected === id) { sortSelected = null; deactivateBaskets(); return; }
+  sortSelected = id;
+  document.getElementById(id)?.classList.add('selected');
+  activateBaskets();
+}
+
+function activateBaskets() {
+  document.getElementById('basketWork')?.classList.add('tap-active');
+  document.getElementById('basketProf')?.classList.add('tap-active');
+  const hint = document.getElementById('tapHint');
+  if (hint) hint.textContent = '👆 Теперь нажми на нужную корзину';
+}
+
+function deactivateBaskets() {
+  document.getElementById('basketWork')?.classList.remove('tap-active','drag-over');
+  document.getElementById('basketProf')?.classList.remove('tap-active','drag-over');
+  const hint = document.getElementById('tapHint');
+  if (hint) hint.textContent = '👆 Нажми на карточку, затем выбери корзину';
+}
+
+function tapBasket(type) {
+  if (!sortSelected) return;
+  const id = sortSelected;
+  sortSelected = null;
+  deactivateBaskets();
+  processSort(id, type);
+}
+
+// Drag & drop — десктоп
+function startDrag(e, id) {
+  if (sortDone.has(id)) { e.preventDefault(); return; }
+  e.dataTransfer.setData('cardId', id);
+}
+
+function onDragOver(e, el) {
+  e.preventDefault();
+  el.classList.add('drag-over');
+}
+
+function onDragLeave(el) {
+  el.classList.remove('drag-over');
+}
+
+function onDrop(e, type, el) {
+  e.preventDefault();
+  el.classList.remove('drag-over');
+  const id = e.dataTransfer.getData('cardId');
+  if (id && !sortDone.has(id)) processSort(id, type);
+}
+
+// Touch — мобильные: свайп карточки к корзине
+let touchCard = null, touchClone = null;
+
+function onTouchStart(e, id) {
+  if (sortDone.has(id)) return;
+  touchCard = id;
+  selectCard(id);
+
+  const orig = document.getElementById(id);
+  const rect = orig.getBoundingClientRect();
+  const touch = e.touches[0];
+
+  // Создаём визуальный клон для перетаскивания
+  touchClone = orig.cloneNode(true);
+  touchClone.id = 'touchClone';
+  touchClone.style.cssText = `
+    position:fixed; z-index:999; pointer-events:none; opacity:0.9;
+    width:${rect.width}px; left:${rect.left}px; top:${rect.top}px;
+    border:2px solid var(--red); background:#fff5f5;
+    border-radius:12px; transform:scale(1.05);
+    transition: none;
+  `;
+  document.body.appendChild(touchClone);
+}
+
+function onTouchMove(e) {
+  if (!touchClone) return;
+  e.preventDefault();
+  const touch = e.touches[0];
+  const clone = document.getElementById('touchClone');
+  if (!clone) return;
+  clone.style.left = (touch.clientX - clone.offsetWidth / 2) + 'px';
+  clone.style.top  = (touch.clientY - clone.offsetHeight / 2) + 'px';
+
+  // Подсвечиваем корзину под пальцем
+  const bw = document.getElementById('basketWork');
+  const bp = document.getElementById('basketProf');
+  const elUnder = document.elementFromPoint(touch.clientX, touch.clientY);
+  if (bw && bw.contains(elUnder)) { bw.classList.add('drag-over'); bp?.classList.remove('drag-over'); }
+  else if (bp && bp.contains(elUnder)) { bp.classList.add('drag-over'); bw?.classList.remove('drag-over'); }
+  else { bw?.classList.remove('drag-over'); bp?.classList.remove('drag-over'); }
+}
+
+function onTouchEnd(e) {
+  const clone = document.getElementById('touchClone');
+  if (clone) clone.remove();
+  touchClone = null;
+
+  if (!touchCard) return;
+  const id = touchCard;
+  touchCard = null;
+
+  const touch = e.changedTouches[0];
+  const bw = document.getElementById('basketWork');
+  const bp = document.getElementById('basketProf');
+  bw?.classList.remove('drag-over');
+  bp?.classList.remove('drag-over');
+
+  const elUnder = document.elementFromPoint(touch.clientX, touch.clientY);
+  if (bw && bw.contains(elUnder)) { processSort(id, 'work'); return; }
+  if (bp && bp.contains(elUnder)) { processSort(id, 'prof'); return; }
+  // Если не попал в корзину — снимаем выбор
+  document.getElementById(id)?.classList.remove('selected');
+  sortSelected = null;
+  deactivateBaskets();
+}
+
+function processSort(id, chosen) {
+  if (sortDone.has(id)) return;
+  sortDone.add(id);
+  sortSelected = null;
+  deactivateBaskets();
+
+  const card = SORT_CARDS.find(c => c.id === id);
+  const correct = chosen === card.answer;
+
+  if (correct) sortScores.correct++; else sortScores.wrong++;
+
+  // Обновляем счётчики корзин
+  const wEl = document.getElementById('workCount');
+  const pEl = document.getElementById('profCount');
+  const wCards = Array.from(sortDone).filter(did => {
+    const c = SORT_CARDS.find(x=>x.id===did);
+    return c && chosen === 'work' && did === id ? true :
+      sortDone.has(did) && did !== id && SORT_CARDS.find(x=>x.id===did)?.answer === 'work';
+  });
+  // Проще: считаем что выбрал пользователь
+  if (chosen === 'work') wEl.textContent = parseInt(wEl.textContent||0)+1;
+  else pEl.textContent = parseInt(pEl.textContent||0)+1;
+
+  // Визуал карточки
+  const el = document.getElementById(id);
+  if (el) {
+    el.classList.add('done', correct ? 'correct' : 'wrong');
+    el.querySelector('.sc-title').insertAdjacentHTML('beforebegin',
+      `<div style="font-size:0.65rem;font-weight:700;color:${correct?'#059669':'#dc2626'};margin-bottom:0.25rem">${correct?'✓ Правильно':'✗ Неверно'}</div>`);
+  }
+
+  // Показываем объяснение
+  const fb = document.getElementById('sortFeedback');
+  fb.style.display = 'block';
+  fb.innerHTML = `
+    <div class="fb-box ${correct?'correct':'wrong'}">
+      <div class="fb-verdict" style="color:${correct?'#059669':'#dc2626'}">${correct?'✓ ВЕРНО':'✗ НЕ СОВСЕМ'} — это ${card.answer==='work'?'ПОДРАБОТКА':'ПРОФЕССИЯ'}</div>
+      <div class="fb-title">${card.e} ${card.title.replace('\n',' ')}</div>
+      <div class="fb-text">${card.why}</div>
+      <div style="margin-top:0.6rem;display:flex;flex-direction:column;gap:0.2rem">
+        ${card.criteria.map(c=>`<div class="fb-criterion"><span>${c}</span></div>`).join('')}
+      </div>
+    </div>`;
+  fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+
+  // Проверяем завершение
+  if (sortDone.size >= SORT_CARDS.length) {
+    setTimeout(showSortResult, 1200);
+  }
+}
+
+function showSortResult() {
+  const total = SORT_CARDS.length;
+  const pct = Math.round((sortScores.correct / total) * 100);
+  let icon, msg;
+  if (pct >= 80) { icon='🏆'; msg='Отлично — ты чётко чувствуешь разницу!'; }
+  else if (pct >= 60) { icon='👍'; msg='Хороший результат — основную логику понял(а)!'; }
+  else { icon='💡'; msg='Теперь ты знаешь — разница важнее чем кажется.'; }
+
+  const sr = document.getElementById('sortResult');
+  sr.style.display = 'block';
+  sr.innerHTML = `
+    <div style="background:#fff;border:1.5px solid var(--border);border-radius:16px;padding:1.5rem;margin-top:0.75rem">
+      <div style="text-align:center;margin-bottom:1.25rem">
+        <div style="font-size:3rem;margin-bottom:0.65rem">${icon}</div>
+        <div style="font-family:'Unbounded',sans-serif;font-size:0.85rem;font-weight:900;color:var(--black);margin-bottom:0.35rem">${sortScores.correct} из ${total} верно · ${msg}</div>
+      </div>
+      <div style="background:#f8f8f8;border-radius:12px;padding:1.1rem;margin-bottom:1rem">
+        <div style="font-family:'Unbounded',sans-serif;font-size:0.55rem;font-weight:700;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.75rem">ЧЕМ ПРОФЕССИЯ ОТЛИЧАЕТСЯ ОТ ПОДРАБОТКИ</div>
+        <div style="display:flex;flex-direction:column;gap:0.5rem">
+          <div style="display:flex;gap:0.5rem;font-size:0.78rem;color:var(--text2);line-height:1.55"><span style="color:var(--red);font-weight:700;flex-shrink:0">1</span><span><strong style="color:var(--black)">Функционал обширный, а не узкий.</strong> Не «нарисую карточку», а «выстрою рекламную стратегию клиента»</span></div>
+          <div style="display:flex;gap:0.5rem;font-size:0.78rem;color:var(--text2);line-height:1.55"><span style="color:var(--red);font-weight:700;flex-shrink:0">2</span><span><strong style="color:var(--black)">Принимаешь решения.</strong> Не исполняешь чужой шаблон, а выбираешь сам(а) что и как делать</span></div>
+          <div style="display:flex;gap:0.5rem;font-size:0.78rem;color:var(--text2);line-height:1.55"><span style="color:var(--red);font-weight:700;flex-shrink:0">3</span><span><strong style="color:var(--black)">Влияешь на результат клиента.</strong> Твоя работа напрямую связана с его продажами и ростом</span></div>
+          <div style="display:flex;gap:0.5rem;font-size:0.78rem;color:var(--text2);line-height:1.55"><span style="color:var(--red);font-weight:700;flex-shrink:0">4</span><span><strong style="color:var(--black)">Растёшь с каждым клиентом.</strong> Через год ты стоишь дороже — а не делаешь то же самое</span></div>
+          <div style="display:flex;gap:0.5rem;font-size:0.78rem;color:var(--text2);line-height:1.55"><span style="color:var(--red);font-weight:700;flex-shrink:0">5</span><span><strong style="color:var(--black)">ИИ не может тебя заменить.</strong> Потому что это не повторяющийся шаблонный функционал</span></div>
+        </div>
+      </div>
+      <div style="background:linear-gradient(135deg,#fff0f0,#fff);border:1.5px solid rgba(232,0,29,0.2);border-radius:12px;padding:0.9rem 1.1rem;font-size:0.82rem;color:var(--text);line-height:1.7;margin-bottom:1.25rem">
+        Из всех профессий которые ты видел(а) — <strong style="color:var(--black)">маркетолог в сфере рекламы</strong> соответствует всем 5 критериям профессии одновременно. Именно поэтому это топ-выбор 2026 года.
+      </div>
+      <div style="text-align:center">
+        <button class="btn btn-red" onclick="goFromSort()">Дальше — подходит ли онлайн мне? →</button>
+      </div>
+    </div>`;
+  sr.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function goFromSort() {
+  const s2 = document.getElementById('sec2');
+  if (s2) { s2.style.display='flex'; s2.scrollIntoView({behavior:'smooth',block:'start'}); step=2; updateGirl(2); }
+}
+</script>
+
+<!-- ===== БЛОК 2 ===== -->
+<section class="road-section" id="sec2" data-step="2" style="display:none">
+  <div style="position:absolute;top:1.5rem;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:0.5rem;z-index:20">
+    <div style="width:38px;height:38px;border-radius:50%;background:#8b5cf6;display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 4px 12px rgba(139,92,246,0.3)">🧠</div>
+    <div style="font-family:'Unbounded',sans-serif;font-size:0.5rem;font-weight:700;letter-spacing:0.15em;color:#8b5cf6;text-transform:uppercase">ОСТАНОВКА 2</div>
+  </div>
+  <div class="block-card" id="card2">
+    <div class="block-num" style="color:#8b5cf6">БЛОК 2 · ТЕСТ</div>
+    <h2 class="block-title">Подходит ли<br>мне онлайн?</h2>
+    <p class="block-sub">6 вопросов. Отвечай честно — дам персональный результат.</p>
+    <div class="test-prog"><div class="test-prog-fill" id="tProg" style="width:0%"></div></div>
+    <div id="testWrap"></div>
+  </div>
+</section>
+
+
+<!-- ===== БЛОК 3 ===== -->
+<section class="road-section" id="sec3" data-step="3" style="display:none">
+  <div style="position:absolute;top:1.5rem;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:0.5rem;z-index:20">
+    <div style="width:38px;height:38px;border-radius:50%;background:#f59e0b;display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 4px 12px rgba(245,158,11,0.3)">💼</div>
+    <div style="font-family:'Unbounded',sans-serif;font-size:0.5rem;font-weight:700;letter-spacing:0.15em;color:#d97706;text-transform:uppercase">ОСТАНОВКА 3</div>
+  </div>
+  <div class="block-card" id="card3">
+    <div class="block-num" style="color:#d97706">БЛОК 3 · КТО ТЫ В РАБОТЕ</div>
+    <h2 class="block-title">Тест: какие<br>черты характера<br>есть именно в тебе?</h2>
+    <p class="block-sub">Не субъективно — а через конкретные ситуации. Платформа покажет твои реальные черты и подберёт профессии которые с ними совпадают.</p>
+
+    <!-- ПОДРАБОТКА VS ПРОФЕССИЯ -->
+    <div style="background:#fffbeb;border:2px solid rgba(245,158,11,0.3);border-radius:16px;padding:1.35rem 1.5rem;margin-bottom:1.75rem">
+      <div style="font-family:'Unbounded',sans-serif;font-size:0.55rem;font-weight:700;color:#d97706;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:0.85rem">СНАЧАЛА ВАЖНОЕ РАЗЛИЧИЕ</div>
+      <div style="font-size:0.88rem;font-weight:700;color:var(--black);margin-bottom:0.6rem">Онлайн-подработка vs онлайн-профессия — в чём разница?</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+        <div style="background:#fff;border:1.5px solid #fde68a;border-radius:12px;padding:1rem">
+          <div style="font-size:1.3rem;margin-bottom:0.35rem">💸</div>
+          <div style="font-family:'Unbounded',sans-serif;font-size:0.58rem;font-weight:700;color:#92400e;margin-bottom:0.5rem">ПОДРАБОТКА</div>
+          <div style="font-size:0.72rem;color:var(--text2);line-height:1.65;display:flex;flex-direction:column;gap:0.3rem">
+            <div>❌ Нет роста — одно и то же по кругу</div>
+            <div>❌ Сегодня заказ, завтра нет</div>
+            <div>❌ Нет экспертизы и репутации</div>
+            <div>❌ Потолок — сколько рук успеет</div>
+          </div>
+        </div>
+        <div style="background:#fff;border:1.5px solid rgba(232,0,29,0.2);border-radius:12px;padding:1rem">
+          <div style="font-size:1.3rem;margin-bottom:0.35rem">🚀</div>
+          <div style="font-family:'Unbounded',sans-serif;font-size:0.58rem;font-weight:700;color:var(--red);margin-bottom:0.5rem">ПРОФЕССИЯ</div>
+          <div style="font-size:0.72rem;color:var(--text2);line-height:1.65;display:flex;flex-direction:column;gap:0.3rem">
+            <div>✅ Чем больше опыта — тем выше доход</div>
+            <div>✅ Постоянные клиенты, рекомендации</div>
+            <div>✅ Ты эксперт — тебя ищут сами</div>
+            <div>✅ Доход не ограничен</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:0.85rem;font-size:0.78rem;color:var(--text2);line-height:1.6;background:linear-gradient(135deg,#fff0f0,#fff);border-radius:8px;padding:0.75rem 0.9rem;border-left:3px solid var(--red)">
+        <strong style="color:var(--black)">Главный признак профессии:</strong> через год ты стоишь дороже чем сейчас. Подработка этого не даёт.
+      </div>
+    </div>
+
+    <!-- ТЕСТ НА ЧЕРТЫ ХАРАКТЕРА -->
+    <div style="font-family:'Unbounded',sans-serif;font-size:0.55rem;font-weight:700;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.85rem">Ответь на вопросы — определим твои черты</div>
+    <div class="test-prog" id="charProg"><div class="test-prog-fill" id="charProgFill" style="width:0%"></div></div>
+    <div id="charTestWrap"></div>
+  </div>
+</section>
+
+
+<!-- ===== ФИНАЛ ДЕНЬ 1 ===== -->
+<section class="road-section" id="sec3end" style="display:none">
+  <div style="position:absolute;top:1.5rem;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:0.5rem;z-index:20">
+    <div style="width:38px;height:38px;border-radius:50%;background:#10b981;display:flex;align-items:center;justify-content:center;font-size:1.1rem">✅</div>
+    <div style="font-family:'Unbounded',sans-serif;font-size:0.5rem;font-weight:700;letter-spacing:0.15em;color:#059669;text-transform:uppercase">ДЕНЬ 1 ЗАВЕРШЁН</div>
+  </div>
+  <div class="block-card">
+    <div style="text-align:center;padding:1rem 0 1.5rem">
+      <div style="font-size:4rem;margin-bottom:1rem">🎉</div>
+      <div style="font-family:'Unbounded',sans-serif;font-size:clamp(1.1rem,3vw,1.6rem);font-weight:900;color:var(--black);line-height:1.3;margin-bottom:0.75rem">День 1 пройден,<br><span id="finalNameD1"></span>!</div>
+      <p style="font-size:0.85rem;color:var(--text2);line-height:1.75;max-width:460px;margin:0 auto 1.75rem">Ты разобралась: онлайн — это реальная работа с реальными доходами. Узнала, подходит ли тебе онлайн.<br><br>В <strong>Дне 2</strong> — конкретные профессии, сравнения и финальный вывод какая профессия подходит именно тебе.</p>
+      <div style="background:linear-gradient(135deg,#fff0f0,#fff);border:1.5px solid rgba(232,0,29,0.2);border-radius:16px;padding:1.25rem;margin-bottom:1.5rem;text-align:left">
+        <div style="font-family:'Unbounded',sans-serif;font-size:0.55rem;font-weight:700;color:var(--red);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.75rem">ЧТО ТЕБЯ ЖДЁТ В ДЕНЬ 2</div>
+        <div style="display:flex;flex-direction:column;gap:0.5rem">
+          <div style="display:flex;gap:0.5rem;font-size:0.8rem;color:var(--text2)"><span>🔍</span><span>Все онлайн-профессии — плюсы, минусы, риски</span></div>
+          <div style="display:flex;gap:0.5rem;font-size:0.8rem;color:var(--text2)"><span>⚖️</span><span>Сравнение любых профессий между собой</span></div>
+          <div style="display:flex;gap:0.5rem;font-size:0.8rem;color:var(--text2)"><span>🔭</span><span>Кто останется на рынке через 5 лет — честный прогноз</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</div><!-- /roadmap -->
+
+<script>
+let userName = '';
+let step = 0;
+let testQ = 0;
+let testA = [];
+const comparePicked = [null, null];
+let selectedTraits = new Set();
+
+// ===== ДАННЫЕ =====
+const PROFS = [
+  { id:'marketing', e:'📣', n:'Маркетолог в рекламе', t:'Специалист 2 в 1: стратег + практик', cls:'pc-red', badge:'ТОП 2026', badgeCls:'background:var(--red);color:#fff',
+    pros:['10+ видов услуг с одного клиента','Клиенты — все бизнесы без исключения','Работа с телефона откуда угодно','Доход растёт с каждым новым инструментом','ИИ не заменяет — только помогает'],
+    cons:['Надо постоянно следить за рынком','Много общения с клиентами','Ответственность за результат клиента'],
+    risks:['Узкая специализация ограничивает потолок','Зависимость от одной платформы — если не расширяешься'],
+    verdict:'Единственная профессия где ты охватываешь ВЕСЬ рекламный процесс клиента. Рынок растёт каждый год, специалистов катастрофически не хватает.',
+    income:'Высокий и растущий', stability:'Максимальная', ai:'Минимальный', entry:'Средний', future:'🚀 Растёт',
+    traits:['creative','social','responsible','organized','leader'] },
+  { id:'smm', e:'📱', n:'SMM-специалист', t:'Ведёт соцсети брендов и экспертов', cls:'pc-blue', badge:'ПОТОЛОК', badgeCls:'background:#dbeafe;color:#1d4ed8',
+    pros:['Легко начать без технического фона','Много вакансий и заказов','Можно работать удалённо'],
+    cons:['Потолок по доходу наступает очень быстро','Алгоритмы постоянно меняются — надо учиться','Выгорание от монотонности контента'],
+    risks:['Блокировки платформ убирают навык','ИИ заменяет базовый SMM уже сейчас','Рынок перенасыщен джунами'],
+    verdict:'Хорошая точка входа, но не профессия на всю жизнь. Без роста в сторону стратегии и рекламы — потолок придёт быстро.',
+    income:'Низкий–средний', stability:'Средняя', ai:'Высокий', entry:'Низкий', future:'⚠️ Нестабильно',
+    traits:['creative','social'] },
+  { id:'it', e:'💻', n:'IT-специалист', t:'Разработчик, программист, инженер', cls:'pc-purple', badge:'СЛОЖНО', badgeCls:'background:#ede9fe;color:#6d28d9',
+    pros:['Высокие зарплаты в найме','Востребован по всему миру','Зарубежные клиенты и проекты'],
+    cons:['Годы обучения — минимум 1–2 года до первых денег','Нужен технологический склад ума','Без профильного образования очень сложно'],
+    risks:['Массовые увольнения IT-специалистов в 2024–2025','Вайб-кодеры и ИИ заменяют джунов','Рынок джунов перегрет: конкуренция огромная'],
+    verdict:'Отличная профессия для технарей. Но сейчас идут массовые увольнения, ИИ заменяет базовых разработчиков. Без опыта — очень тяжёлый вход.',
+    income:'Высокий', stability:'Падает', ai:'Очень высокий для джунов', entry:'Очень высокий', future:'⚠️ Турбулентность',
+    traits:['analytical','tech','perf'] },
+  { id:'design', e:'🎨', n:'Дизайнер', t:'Графика, UI/UX, брендинг', cls:'pc-pink', badge:'ИИ ДАВИТ', badgeCls:'background:#fce7f3;color:#be185d',
+    pros:['Творческая работа с визуальным результатом','Много форматов и ниш для специализации','Можно работать как фрилансер'],
+    cons:['Нужна насмотренность — годы на её развитие','Огромная конкуренция на рынке','Дорогие программы и оборудование'],
+    risks:['Midjourney, DALL-E, Canva AI заменили базовый дизайн','Цены на простые задачи катастрофически падают','Без уникального стиля или UX/стратегии — тупик'],
+    verdict:'ИИ заменил большую часть базового дизайна. Без уникального стиля и стратегического UX — сложно расти и удерживать доход.',
+    income:'Средний', stability:'Снижается', ai:'Очень высокий', entry:'Средний', future:'⚠️ Под давлением ИИ',
+    traits:['creative','perf','visual'] },
+  { id:'producer', e:'🎬', n:'Продюсер', t:'Запускает проекты, ведёт блогеров', cls:'pc-green', badge:'РАСТЁТ', badgeCls:'background:#d1fae5;color:#065f46',
+    pros:['Высокий доход при хорошей загрузке','Интересные разноплановые проекты','Можно масштабировать через команду'],
+    cons:['Нужен нетворк и опыт — без них не зайти','Высокая ответственность за чужой проект','Много операционки и коммуникаций'],
+    risks:['Зависимость от одного клиента-блогера — если уйдёт, всё рушится','Конкуренция сильно выросла за 2023–2025'],
+    verdict:'Хорошая профессия с высоким потолком. Но требует большого опыта и нетворка. Без них — очень тяжёлый старт.',
+    income:'Высокий', stability:'Средняя', ai:'Низкий', entry:'Высокий', future:'📈 Стабильно',
+    traits:['organized','responsible','social','leader'] },
+  { id:'copywriter', e:'✍️', n:'Копирайтер', t:'Создаёт тексты для бизнеса', cls:'pc-yellow', badge:'ИИ УБИЛ БАЗУ', badgeCls:'background:#fef3c7;color:#92400e',
+    pros:['Легко начать — нет порога входа','Работа откуда угодно','Не нужно дорогих инструментов'],
+    cons:['Огромная конкуренция — рынок залит исполнителями','Цены на тексты постоянно падают','Выгорание от больших объёмов'],
+    risks:['ChatGPT уже пишет большинство базовых текстов','Рынок базового копирайтинга фактически мёртв','Нужно уходить в стратегический контент — это другая профессия'],
+    verdict:'Базовый копирайтинг убит ИИ. Можно расти в стратегический контент-маркетинг, но это уже совсем другой уровень.',
+    income:'Низкий', stability:'Падает', ai:'Максимальный', entry:'Низкий', future:'📉 Базовый умирает',
+    traits:['creative','perf'] },
+  { id:'targetolog', e:'🎯', n:'Таргетолог', t:'Настраивает платную рекламу', cls:'pc-orange', badge:'ЧАСТЬ КОМПЛЕКСА', badgeCls:'background:#ffedd5;color:#9a3412',
+    pros:['Измеримый конкретный результат','Востребован у бизнеса','Можно глубоко специализироваться'],
+    cons:['Зависимость от рекламных кабинетов и политик платформ','Постоянное обучение — инструменты меняются','Блокировки площадок влияют на навык'],
+    risks:['При блокировке основной площадки теряешь главный навык','Автоматизация кабинетов сокращает ручной труд'],
+    verdict:'Хорошая специализация внутри маркетинга. Как отдельная узкая профессия — ограниченный потолок. Сильнее всего работает как часть комплексного маркетолога.',
+    income:'Средний–высокий', stability:'Средняя', ai:'Средний', entry:'Средний', future:'📈 Как часть комплекса',
+    traits:['analytical','tech','responsible'] },
+  { id:'blogger', e:'🌟', n:'Блогер', t:'Создаёт контент для аудитории', cls:'pc-teal', badge:'РИСК', badgeCls:'background:#ccfbf1;color:#0f766e',
+    pros:['Потенциально неограниченный доход','Своя тематика и аудитория','Пассивный доход при масштабе'],
+    cons:['Годы работы без гарантированного дохода','Алгоритмы полностью непредсказуемы','Нужна уникальность и постоянство'],
+    risks:['Блокировки платформ','Выгорание от требования постоянного контента','Огромная конкуренция за внимание'],
+    verdict:'Это бизнес, а не профессия в привычном смысле. Как дополнение к другой деятельности — да. Как единственный источник дохода с нуля — очень рискованно.',
+    income:'0 → неогр.', stability:'Очень низкая', ai:'Средний', entry:'Низкий', future:'⚠️ Непредсказуемо',
+    traits:['creative','social','visual'] },
+  { id:'ugc', e:'🎥', n:'UGC-креатор', t:'Создаёт видеоконтент для брендов', cls:'pc-pink', badge:'РАСТЁТ', badgeCls:'background:#fce7f3;color:#be185d',
+    pros:['Низкий порог входа — нужен смартфон','Растущий спрос от брендов','Можно совмещать с другой работой'],
+    cons:['Пока ещё невысокие ставки у большинства','Нужна насмотренность и понимание форматов','Конкуренция растёт быстро'],
+    risks:['Рынок активно формируется — правила ещё меняются','ИИ-видео уже составляет конкуренцию'],
+    verdict:'Растущий сегмент рынка. Хороший старт для понимания контента и рекламы. Как профессия долгосрочно — требует роста в маркетинговую сторону.',
+    income:'Средний', stability:'Растёт', ai:'Средний', entry:'Низкий', future:'📈 Формируется',
+    traits:['creative','visual','social'] },
+  { id:'seo', e:'🔍', n:'SEO-специалист', t:'Продвижение сайтов в поиске', cls:'pc-blue', badge:'СТАБИЛЬНО', badgeCls:'background:#dbeafe;color:#1d4ed8',
+    pros:['Стабильный долгосрочный спрос','Понятный измеримый результат','Хорошо совмещается с другими навыками'],
+    cons:['Результат виден через месяцы — долго','Постоянно меняющиеся алгоритмы Google и Яндекс','Технический порог входа'],
+    risks:['ИИ-поиск меняет правила — роль классического SEO снижается','AI-генерация контента усложняет конкуренцию'],
+    verdict:'Стабильная профессия с понятным спросом. Долгосрочно — под давлением изменений в поиске. Хорошо работает как часть комплексного маркетинга.',
+    income:'Средний–высокий', stability:'Средняя', ai:'Средний', entry:'Средний', future:'⚠️ Меняется',
+    traits:['analytical','tech','organized'] },
+  { id:'edutech', e:'📚', n:'Эксперт-методолог', t:'Создаёт онлайн-курсы и обучение', cls:'pc-green', badge:'РАСТЁТ', badgeCls:'background:#d1fae5;color:#065f46',
+    pros:['Высокая маржинальность при масштабе','Один раз создал — продаётся постоянно','Нужна экспертиза в любой нише'],
+    cons:['Нужна существующая экспертиза и аудитория','Долго до первых денег','Высокая конкуренция в популярных нишах'],
+    risks:['Рынок онлайн-образования насыщается','Требования аудитории к качеству растут'],
+    verdict:'Отличная профессия если есть экспертиза которой хочется учить. Но без аудитории и без методологии — сложный старт.',
+    income:'Средний–очень высокий', stability:'Средняя', ai:'Низкий', entry:'Высокий', future:'📈 Стабильно',
+    traits:['organized','responsible','analytical','leader'] },
+  { id:'community', e:'💬', n:'Комьюнити-менеджер', t:'Управляет сообществами брендов', cls:'pc-teal', badge:'НОВАЯ', badgeCls:'background:#ccfbf1;color:#0f766e',
+    pros:['Новая растущая профессия','Низкая конкуренция пока','Работа с людьми — живая коммуникация'],
+    cons:['Пока невысокие ставки','Рынок только формируется','Нужны навыки психологии и коммуникации'],
+    risks:['Профессия молодая — нет устоявшихся стандартов'],
+    verdict:'Перспективная профессия в стадии формирования. Хорошо развивать как дополнение к SMM или маркетингу.',
+    income:'Средний', stability:'Формируется', ai:'Низкий', entry:'Низкий', future:'📈 Формируется',
+    traits:['social','organized','responsible'] },
+];
+
+const TRAITS = [
+  {id:'creative',e:'✨',n:'Творческий'},{id:'analytical',e:'📊',n:'Аналитик'},
+  {id:'social',e:'💬',n:'Общительный'},{id:'organized',e:'📋',n:'Организованный'},
+  {id:'responsible',e:'🤝',n:'Ответственный'},{id:'tech',e:'⚙️',n:'Технарь'},
+  {id:'perf',e:'🔍',n:'Перфекционист'},{id:'leader',e:'👑',n:'Лидер'},
+  {id:'visual',e:'👁️',n:'Визуал'},
+];
+
+const TEST_QS = [
+  { q:'Что тебя больше всего раздражает в работе прямо сейчас?', opts:['Фиксированный оклад — сколько ни старайся, платят одно. Денег не хватает','Начальник который контролирует каждый шаг и не доверяет','Не могу сам(а) решать когда и как работать','Нестабильность дохода пугает больше всего','Абсолютно всё перечисленное'] },
+  { q:'Ты боишься что в онлайне не разберёшься — что там слишком сложно?', opts:['Да, боюсь что не пойму — всё кажется непонятным','Немного боюсь, но готова(ов) разбираться шаг за шагом','Нет, если есть нормальное обучение — разберусь','Уже пробовала(ал), не получилось — боюсь повторить'] },
+  { q:'Представь: тебе никто не ставит задачи и не контролирует. Что ты делаешь?', opts:['Сам(а) ставлю себе задачи и работаю — мне не нужен контроль','Сначала теряюсь, но потом нахожу ритм','Мне сложно без внешней структуры — быстро отвлекаюсь','Честно? Скорее всего ничего — нужно чтобы кто-то контролировал'] },
+  { q:'Если клиент недоволен результатом твоей работы — твоя реакция?', opts:['Разбираюсь что пошло не так и исправляю — это моя ответственность','Расстраиваюсь, но стараюсь решить вопрос','Ищу причины почему так получилось — возможно виноват клиент','Хочется чтобы кто-то другой разобрался с этим'] },
+  { q:'Можно зарабатывать в 2–3 раза больше, но нужно 4 месяца учёбы. Ты?', opts:['Записываюсь — это очевидная инвестиция в себя','Хочу, но боюсь потратить время и деньги впустую','Нужны гарантии и примеры реальных людей которые это прошли','Слишком долго — хочу что-то быстрее'] },
+  { q:'Как ты относишься к самостоятельному поиску клиентов?', opts:['Готова(ов) — умею или научусь продавать свои услуги','Немного страшно, но понимаю что это часть работы','Не хочу искать — пусть они сами находят меня','Это самое страшное в онлайне — не знаю как это делать'] },
+];
+
+const GIRL_STATES = [
+  {e:'🧍‍♀️', b:'Начинаем!'},
+  {e:'🚶‍♀️', b:'Изучаю онлайн...'},
+  {e:'🤔', b:'Прохожу тест...'},
+  {e:'💼', b:'Смотрю профессии...'},
+  {e:'⚖️', b:'Сравниваю...'},
+  {e:'🏆', b:'Нашла путь!'},
+];
+
+// ===== ЛОГИКА =====
+function checkName() {
+  const v = document.getElementById('nameInput').value.trim();
+  const btn = document.getElementById('startBtn');
+  btn.disabled = v.length < 2;
+  btn.textContent = v.length >= 2 ? `Поехали, ${v}! →` : 'Поехали →';
+}
+
+function safeText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+function safeStyle(id, prop, val) {
+  const el = document.getElementById(id);
+  if (el) el.style[prop] = val;
+}
+function safeInner(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = val;
+}
+function safeGet(id) {
+  return document.getElementById(id);
+}
+
+function startGame() {
+  userName = document.getElementById('nameInput').value.trim();
+  document.getElementById('intro').style.display = 'none';
+  document.getElementById('roadmap').style.display = 'block';
+  safeText('nameTag', userName);
+  safeStyle('nameTag', 'display', 'block');
+  safeText('finalTitle', 'Отличная работа, ' + userName + '! 🎉');
+
+  // Инициализируем контент
+  initTest();
+
+  // Показываем девочку
+  const girl = document.getElementById('girl');
+  girl.style.display = 'block';
+
+  // Показываем первый блок
+  showSection(1);
+}
+
+function showSection(n) {
+  const sec = document.getElementById('sec' + n);
+  if (!sec) return;
+  sec.style.display = 'flex';
+  sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTimeout(() => {
+    const card = document.getElementById('card' + n);
+    if (card) card.style.animation = 'none'; // сброс для повтора
+    setTimeout(() => { if (card) card.style.animation = 'cardIn 0.5s ease both'; }, 10);
+  }, 100);
+
+  // Обновляем девочку
+  step = n;
+  updateGirl(n);
+  updateProgress(n);
+}
+
+function updateGirl(n) {
+  const state = GIRL_STATES[Math.min(n, GIRL_STATES.length - 1)];
+  const girl = document.getElementById('girl');
+  const ge = document.getElementById('girlEmoji');
+  const gb = document.getElementById('girlBubble');
+  ge.textContent = state.e;
+  gb.textContent = userName ? userName + ': ' + state.b : state.b;
+
+  // Позиционируем девочку у текущей секции
+  const sec = document.getElementById('sec' + n);
+  if (sec) {
+    const rect = sec.getBoundingClientRect();
+    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+    const sectionTop = rect.top + scrollTop;
+    girl.style.top = Math.max(80, sectionTop + 60) + 'px';
+    girl.style.left = (window.innerWidth > 800 ? '88%' : '85%');
+  }
+
+  // Анимация прыжка
+  ge.style.animation = 'none';
+  setTimeout(() => { ge.style.animation = 'girlFloat 3s ease-in-out infinite'; }, 100);
+}
+
+function updateProgress(n) {
+  const pct = ((n - 1) / 5) * 100;
+  document.getElementById('topBar').style.width = pct + '%';
+}
+
+function goToFinal() {
+  const sec = document.getElementById('sec7');
+  if (!sec) return;
+  sec.style.display = 'flex';
+  sec.scrollIntoView({behavior:'smooth',block:'start'});
+  step=7; updateGirl(7);
+  if (typeof initFinal === 'function') initFinal();
+}
+function nextBlock(n) {
+  // Прокрутить вниз к следующему
+  showSection(n + 1);
+}
+
+// Следим за скроллом — обновляем позицию девочки
+window.addEventListener('scroll', () => {
+  if (step > 0) {
+    const sec = document.getElementById('sec' + step);
+    if (sec) {
+      const rect = sec.getBoundingClientRect();
+      const girl = document.getElementById('girl');
+      // Девочка следует за видимой частью секции
+      const visibleTop = Math.max(rect.top, 80);
+      girl.style.top = visibleTop + 80 + 'px';
+    }
+  }
+}, { passive: true });
+
+// ===== ТЕСТ =====
+function initTest() {
+  testQ = 0; testA = [];
+  renderTestQ();
+}
+
+function renderTestQ() {
+  const q = TEST_QS[testQ];
+  const pct = (testQ / TEST_QS.length) * 100;
+  document.getElementById('tProg').style.width = pct + '%';
+  const L = ['А','Б','В','Г','Д'];
+  document.getElementById('testWrap').innerHTML = `
+    <div class="test-q">${q.q}</div>
+    <div class="test-num">Вопрос ${testQ + 1} из ${TEST_QS.length}</div>
+    <div class="test-opts">
+      ${q.opts.map((o, i) => `
+        <div class="test-opt" onclick="selectTOpt(this,${i})">
+          <div class="test-opt-l">${L[i]}</div>${o}
+        </div>`).join('')}
+    </div>
+    <div id="tNext" style="margin-top:1.25rem;text-align:center;display:none">
+      <button class="btn btn-red" onclick="nextTQ()">
+        ${testQ < TEST_QS.length - 1 ? 'Следующий вопрос →' : 'Посмотреть результат →'}
+      </button>
+    </div>`;
+}
+
+function selectTOpt(el, i) {
+  document.querySelectorAll('.test-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  testA[testQ] = i;
+  document.getElementById('tNext').style.display = 'block';
+}
+
+function nextTQ() {
+  if (testA[testQ] === undefined) return;
+  testQ++;
+  if (testQ >= TEST_QS.length) showTestResult();
+  else renderTestQ();
+}
+
+function showTestResult() {
+  document.getElementById('tProg').style.width = '100%';
+  // Анализируем ответы: 0,1 = ориентация на самостоятельность; 2,3 = нужна структура/контроль
+  const selfScore = testA.filter(a => a === 0 || a === 1).length;
+  const needsControl = testA.filter(a => a === 2 || a === 3).length;
+  let icon, msg, extra;
+  if (selfScore >= 4) {
+    icon = '🚀';
+    msg = `${userName}, онлайн — это точно твоё. Ты берёшь ответственность за результат и умеешь работать самостоятельно. Это главное.`;
+    extra = 'Главный вопрос теперь не «подходит ли онлайн» — а «какая именно профессия». Идём дальше.';
+  } else if (selfScore >= 2) {
+    icon = '✨';
+    msg = `${userName}, онлайн тебе подойдёт — есть и самостоятельность, и понимание ответственности. Главное — выбрать профессию с чётким результатом.`;
+    extra = 'Самоорганизация в онлайне — это навык. Он нарабатывается, как и любой другой.';
+  } else {
+    icon = '💡';
+    msg = `${userName}, онлайн потребует от тебя одного: научиться работать без внешнего контроля. Это реально — но важно понимать что это часть профессии.`;
+    extra = 'Онлайн подходит любому кто готов над этим работать. Правильная профессия и структура обучения помогают это выстроить.';
+  }
+
+  document.getElementById('testWrap').innerHTML = `
+    <div style="text-align:center;padding:1.5rem 0">
+      <div style="font-size:3.5rem;margin-bottom:0.85rem">${icon}</div>
+      <div style="font-family:'Unbounded',sans-serif;font-size:1rem;font-weight:900;color:var(--black);margin-bottom:0.65rem">Результат</div>
+      <div style="font-size:0.86rem;color:var(--text2);line-height:1.75;max-width:420px;margin:0 auto 1.5rem">${msg}</div>
+      <div class="highlight" style="text-align:left;margin-bottom:1.5rem">
+        <strong>Главный вывод:</strong> Онлайн подходит любому кто готов работать и брать ответственность — как и в любой профессии. Ты сварщик или мастер маникюра — тебе платят за навыки, действия и ответственность. Здесь то же самое, просто без офиса. Вопрос не «подходит ли» — а <em>«какая именно профессия»</em>.
+      </div>
+      <button class="btn btn-red" onclick="showDay1Final()">А завтра ты подберёшь свои онлайн-профессии →</button>
+    </div>`;
+}
+
+// ===== ПРОФЕССИИ =====
+function initProfs() {
+  const profData = window.PROFS || PROFS;
+  const pgEl = document.getElementById('profGrid');
+  if (!pgEl) return;
+  pgEl.innerHTML = profData.map(p =>
+    '<div class="prof-card ' + p.cls + '" onclick="showProf(\'' + p.id + '\',this)">' +
+    '<div class="pc-badge" style="' + p.badgeCls + '">' + p.badge + '</div>' +
+    '<div class="pc-emoji">' + p.e + '</div>' +
+    '<div class="pc-name">' + p.n + '</div>' +
+    '<div class="pc-sub">' + p.t + '</div></div>'
+  ).join('');
+}
+
+function toggleTrait(id, el) {
+  if (selectedTraits.has(id)) { selectedTraits.delete(id); el.classList.remove('sel'); }
+  else { selectedTraits.add(id); el.classList.add('sel'); }
+  showTraitResult();
+}
+
+function showTraitResult() {
+  const el = document.getElementById('traitRes');
+  if (!selectedTraits.size) { el.style.display = 'none'; return; }
+  const scores = {};
+  selectedTraits.forEach(t => {
+    PROFS.forEach(p => {
+      if (p.traits.includes(t)) scores[p.id] = (scores[p.id] || 0) + 1;
+    });
+  });
+  const top = Object.entries(scores).sort((a,b)=>b[1]-a[1]).slice(0,3)
+    .map(([id]) => PROFS.find(p=>p.id===id)).filter(Boolean);
+  el.style.display = 'block';
+  el.innerHTML = `<strong>По твоим чертам подходит:</strong><br>${top.map((p,i) =>
+    `${i===0?'🥇':'→'} <strong style="color:${i===0?'var(--red)':'var(--black)'}">${p.e} ${p.n}</strong>${i===0?' — идеально совпадает':''}`
+  ).join('<br>')}`;
+}
+
+function showProf(id, el) {
+  document.querySelectorAll('.prof-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  const p = (window.PROFS||PROFS).find(x=>x.id===id);
+  const det = document.getElementById('profDetail');
+  det.classList.add('show');
+  det.innerHTML = `
+    <div class="pd-head">
+      <div class="pd-emoji">${p.e}</div>
+      <div><div class="pd-title">${p.n}</div><div class="pd-tag">${p.t}</div></div>
+    </div>
+    <div class="pd-cols">
+      <div class="pd-col">
+        <div class="pd-col-title" style="color:#059669">✓ Плюсы</div>
+        ${p.pros.map(x=>`<div class="pd-item"><span style="color:#059669">+</span><span>${x}</span></div>`).join('')}
+      </div>
+      <div class="pd-col">
+        <div class="pd-col-title" style="color:var(--red)">✗ Минусы</div>
+        ${p.cons.map(x=>`<div class="pd-item"><span style="color:var(--red)">-</span><span>${x}</span></div>`).join('')}
+      </div>
+    </div>
+    <div class="pd-col" style="margin-bottom:0.65rem">
+      <div class="pd-col-title" style="color:#d97706">⚠ Риски</div>
+      ${p.risks.map(x=>`<div class="pd-item"><span style="color:#d97706">!</span><span>${x}</span></div>`).join('')}
+    </div>
+    <div class="pd-params">
+      ${[['Доход',p.income],['Стабильность',p.stability],['Риск ИИ',p.ai],['Порог входа',p.entry],['Будущее',p.future]]
+        .map(([l,v])=>`<div class="pd-param"><div class="pd-param-l">${l}</div><div class="pd-param-v">${v}</div></div>`).join('')}
+    </div>
+    <div class="pd-verdict"><strong>Вывод:</strong> ${p.verdict}</div>`;
+  det.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ===== СРАВНЕНИЕ =====
+function initCompare() {
+  const qpEl = document.getElementById('quickPairs');
+  if (!qpEl) return;
+  qpEl.innerHTML =
+    ['📣 Маркетолог vs 📱 SMM','💻 IT vs 📣 Маркетолог','🎨 Дизайнер vs 📣 Маркетолог','🎬 Продюсер vs 📣 Маркетолог','✍️ Копирайтер vs 📣 Маркетолог','🎯 Таргетолог vs 📣 Маркетолог','🎥 UGC vs 📣 Маркетолог','📚 Методолог vs 📣 Маркетолог']
+    .map(p=>`<div class="cs-chip" onclick="quickCompare('${p}')">${p}</div>`).join('');
+}
+
+function quickCompare(pair) {
+  const parts = pair.split(' vs ');
+  const findProf = (s) => {
+    const clean = s.replace(/[📣📱💻🎨🎬✍️🎯🌟🎥🔍📚]/g,'').trim().toLowerCase();
+    const all = window.PROFS || PROFS;
+    return all.find(p => p.n.toLowerCase().includes(clean) || p.id.toLowerCase().includes(clean));
+  };
+  const p1 = findProf(parts[0]), p2 = findProf(parts[1]);
+  if (p1 && p2) renderCompare(p1, p2);
+}
+
+function csSearch(v) {
+  const csR = document.getElementById('csResults'); if (!csR) return;
+  if (!v.trim()) { csR.innerHTML=''; return; }
+  const matches = (window.PROFS||PROFS).filter(p => p.n.toLowerCase().includes(v.toLowerCase()) || p.t.toLowerCase().includes(v.toLowerCase()));
+  if (!csR) return;
+  csR.innerHTML = matches
+    .map(p=>`<div class="cs-chip" onclick="addToCompare('${p.id}')">${p.e} ${p.n}</div>`).join('');
+}
+
+function addToCompare(id) {
+  const p = (window.PROFS||PROFS).find(x=>x.id===id);
+  if (!comparePicked[0]) { comparePicked[0]=p; setPick(0,p); }
+  else if (!comparePicked[1] && comparePicked[0].id!==id) { comparePicked[1]=p; setPick(1,p); }
+  if (comparePicked[0] && comparePicked[1]) renderCompare(comparePicked[0], comparePicked[1]);
+}
+
+function setPick(i, p) {
+  const el = document.getElementById('pick'+(i+1));
+  el.textContent = p.e+' '+p.n; el.classList.add('filled');
+}
+
+function renderCompare(p1, p2) {
+  comparePicked[0]=p1; comparePicked[1]=p2;
+  setPick(0,p1); setPick(1,p2);
+  const winner = p1.id==='marketing'?p1:(p2.id==='marketing'?p2:p1);
+  const loser = winner===p1?p2:p1;
+  const PARAMS = [['Доход','income'],['Стабильность','stability'],['Риск ИИ','ai'],['Порог входа','entry'],['Будущее','future']];
+  const coEl = document.getElementById('compareOut');
+  if (!coEl) return;
+  coEl.style.display='block';
+  coEl.innerHTML = `
+    <div class="compare-full">
+      <div class="cf-col ${winner===p1?'winner':''}">
+        ${winner===p1?'<div class="cfc-badge">ЛУЧШИЙ ВЫБОР</div><br>':''}
+        <div class="cfc-emoji">${p1.e}</div>
+        <div class="cfc-name">${p1.n}</div>
+        ${PARAMS.map(([l,k])=>`<div class="cfc-row"><span style="color:var(--muted);font-size:0.62rem;flex-shrink:0">${l}:</span><span>${p1[k]}</span></div>`).join('')}
+        <div style="margin-top:0.65rem;font-size:0.7rem;color:var(--text2);line-height:1.5">${p1.verdict.slice(0,110)}...</div>
+      </div>
+      <div class="cf-col ${winner===p2?'winner':''}">
+        ${winner===p2?'<div class="cfc-badge">ЛУЧШИЙ ВЫБОР</div><br>':''}
+        <div class="cfc-emoji">${p2.e}</div>
+        <div class="cfc-name">${p2.n}</div>
+        ${PARAMS.map(([l,k])=>`<div class="cfc-row"><span style="color:var(--muted);font-size:0.62rem;flex-shrink:0">${l}:</span><span>${p2[k]}</span></div>`).join('')}
+        <div style="margin-top:0.65rem;font-size:0.7rem;color:var(--text2);line-height:1.5">${p2.verdict.slice(0,110)}...</div>
+      </div>
+    </div>
+    <div class="highlight" style="margin-top:0.75rem">
+      <strong>Итог:</strong> ${winner.n} выигрывает по ключевым параметрам. ${loser.verdict}
+    </div>`;
+}
+
+
+// ===== ТЕСТ ЧЕРТ ХАРАКТЕРА =====
+const CHAR_QUESTIONS = [
+  { q:'Тебе дали задачу без чёткой инструкции. Твои действия?', opts:[
+    ['Разберусь сам(а), найду решение — мне не нужны подробные объяснения','self_start'],
+    ['Уточню несколько ключевых вопросов и начну','analytical'],
+    ['Постараюсь найти похожий пример или шаблон','organized'],
+    ['Скорее всего застряну — нужны более чёткие указания','exec']
+  ]},
+  { q:'Коллега сделал красивую, но неэффективную работу. Ты:',opts:[
+    ['Скажу напрямую что не работает — результат важнее красоты','responsible'],
+    ['Постараюсь аккуратно подсказать, не обидев','social'],
+    ['Промолчу — не хочу конфликта','exec'],
+    ['Предложу решение которое совместит и красоту, и эффект','creative']
+  ]},
+  { q:'У тебя 3 дня свободного времени и никаких обязательств. Ты:', opts:[
+    ['Сам(а) найду чем заняться полезным — идей всегда много','self_start'],
+    ['Буду общаться с людьми, встречаться, договариваться','social'],
+    ['Разберу давно накопившиеся дела и наведу порядок','organized'],
+    ['Займусь творчеством — рисование, музыка, создание чего-то','creative']
+  ]},
+  { q:'Клиент говорит что недоволен результатом. Твоя реакция?', opts:[
+    ['Спрошу конкретно что не так и быстро исправлю','responsible'],
+    ['Постараюсь выяснить что пошло не так — через анализ','analytical'],
+    ['Выслушаю, успокою, найду компромисс','social'],
+    ['Расстроюсь — критика выбивает из колеи','exec']
+  ]},
+  { q:'Перед тобой новый сложный инструмент. Что сделаешь?', opts:[
+    ['Начну пробовать — разберусь в процессе','self_start'],
+    ['Сначала изучу логику, потом попробую','analytical'],
+    ['Поищу инструкцию или туториал','organized'],
+    ['Попрошу кого-то показать — сам(а) боюсь сломать','exec']
+  ]},
+  { q:'Что тебя лучше всего описывает в рабочей ситуации?', opts:[
+    ['Предлагаю нестандартные решения там где другие идут по шаблону','creative'],
+    ['Умею объяснить сложное просто и наладить контакт с людьми','social'],
+    ['Довожу до конца даже скучные задачи — дисциплина прежде всего','organized'],
+    ['Вижу картину целиком и могу предсказать что будет дальше','analytical']
+  ]},
+  { q:'Тебе предлагают больше денег но за задачи которые скучны. Ты:', opts:[
+    ['Откажусь — мне важно чтобы работа была интересной','creative'],
+    ['Возьмусь — дисциплина важнее вдохновения','organized'],
+    ['Попробую договориться о более интересных задачах','social'],
+    ['Возьмусь, но буду постепенно менять состав работ','responsible']
+  ]},
+  { q:'Как ты принимаешь важные решения?', opts:[
+    ['Собираю данные, считаю, анализирую — потом решаю','analytical'],
+    ['Слушаю интуицию и опыт — данные потом','self_start'],
+    ['Советуюсь с людьми которым доверяю','social'],
+    ['Жду пока решение само созреет — не тороплюсь','exec']
+  ]},
+];
+
+const TRAIT_SCORES = {
+  self_start: 0, analytical: 0, social: 0,
+  organized: 0, creative: 0, responsible: 0, exec: 0
+};
+
+let charQ = 0;
+let charScores = {...TRAIT_SCORES};
+
+function initCharTest() {
+  charQ = 0;
+  charScores = {...TRAIT_SCORES};
+  renderCharQ();
+}
+
+function renderCharQ() {
+  const q = CHAR_QUESTIONS[charQ];
+  const pct = (charQ / CHAR_QUESTIONS.length) * 100;
+  document.getElementById('charProgFill').style.width = pct + '%';
+  const L = ['А','Б','В','Г'];
+  document.getElementById('charTestWrap').innerHTML = `
+    <div class="test-q">${q.q}</div>
+    <div class="test-num">Вопрос ${charQ+1} из ${CHAR_QUESTIONS.length}</div>
+    <div class="test-opts">
+      ${q.opts.map(([text, trait], i) => `
+        <div class="test-opt" onclick="pickCharOpt(this,'${trait}')">
+          <div class="test-opt-l">${L[i]}</div>${text}
+        </div>`).join('')}
+    </div>
+    <div id="charNext" style="margin-top:1.25rem;text-align:center;display:none">
+      <button class="btn btn-red" onclick="nextCharQ()">
+        ${charQ < CHAR_QUESTIONS.length-1 ? 'Следующий вопрос →' : 'Узнать мои черты →'}
+      </button>
+    </div>`;
+}
+
+function pickCharOpt(el, trait) {
+  document.querySelectorAll('.test-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  el.dataset.trait = trait;
+  document.getElementById('charNext').style.display = 'block';
+}
+
+function nextCharQ() {
+  const sel = document.querySelector('.test-opt.selected');
+  if (!sel) return;
+  const trait = sel.dataset.trait;
+  charScores[trait] = (charScores[trait] || 0) + 1;
+  charQ++;
+  if (charQ >= CHAR_QUESTIONS.length) showCharResult();
+  else renderCharQ();
+}
+
+const TRAIT_LABELS = {
+  self_start: { name:'Инициативность', icon:'⚡', desc:'Ты не ждёшь пока скажут что делать — берёшь и делаешь' },
+  analytical: { name:'Аналитический склад', icon:'📊', desc:'Сначала думаешь, потом действуешь — факты важны' },
+  social: { name:'Коммуникабельность', icon:'💬', desc:'Умеешь договариваться, выстраивать отношения, убеждать' },
+  organized: { name:'Организованность', icon:'📋', desc:'Доводишь до конца, держишь порядок, дисциплина — твоё' },
+  creative: { name:'Креативность', icon:'✨', desc:'Видишь нестандартные решения, любишь создавать' },
+  responsible: { name:'Ответственность', icon:'🤝', desc:'Берёшь задачу — доводишь, даже если сложно' },
+  exec: { name:'Исполнительность', icon:'📌', desc:'Хорошо выполняешь задачи когда есть чёткий план' },
+};
+
+const PROF_TRAITS_MAP = {
+  marketing: ['self_start','social','responsible','organized'],
+  smm: ['creative','social'],
+  it: ['analytical','organized'],
+  design: ['creative','analytical'],
+  producer: ['social','responsible','organized','self_start'],
+  copywriter: ['creative','organized'],
+  targetolog: ['analytical','organized','responsible'],
+  blogger: ['creative','social','self_start'],
+  ugc: ['creative','social'],
+  seo: ['analytical','organized'],
+  edutech: ['organized','analytical','responsible'],
+};
+
+function showCharResult() {
+  document.getElementById('charProgFill').style.width = '100%';
+
+  // Определяем топ-3 черты
+  const sorted = Object.entries(charScores)
+    .filter(([k]) => k !== 'exec')
+    .sort((a,b) => b[1]-a[1])
+    .slice(0,3)
+    .filter(([,v]) => v > 0);
+
+  const topTraits = sorted.map(([k]) => k);
+  const isExecDominant = charScores.exec >= 3;
+
+  // Подбираем профессии
+  const profScores = {};
+  topTraits.forEach(trait => {
+    Object.entries(PROF_TRAITS_MAP).forEach(([pid, traits]) => {
+      if (traits.includes(trait)) profScores[pid] = (profScores[pid]||0) + 1;
+    });
+  });
+  // Маркетолог всегда в результатах
+  profScores['marketing'] = (profScores['marketing']||0) + 0.5;
+
+  const topProfs = Object.entries(profScores)
+    .sort((a,b)=>b[1]-a[1]).slice(0,4)
+    .map(([id]) => PROFS.find(p=>p.id===id)).filter(Boolean);
+
+  // Сохраняем для блока 4
+  window._charTraits = topTraits;
+  window._recProfs = topProfs;
+
+  const traitCards = topTraits.map(t => {
+    const tl = TRAIT_LABELS[t];
+    return `<div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:0.85rem;text-align:center;flex:1;min-width:130px">
+      <div style="font-size:1.5rem;margin-bottom:0.3rem">${tl.icon}</div>
+      <div style="font-family:'Unbounded',sans-serif;font-size:0.6rem;font-weight:700;color:var(--black);margin-bottom:0.2rem">${tl.name}</div>
+      <div style="font-size:0.65rem;color:var(--muted);line-height:1.4">${tl.desc}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('charTestWrap').innerHTML = `
+    <div style="text-align:center;padding:0.5rem 0 1rem">
+      <div style="font-size:3rem;margin-bottom:0.75rem">🎯</div>
+      <div style="font-family:'Unbounded',sans-serif;font-size:0.95rem;font-weight:900;color:var(--black);margin-bottom:0.5rem">Твои черты, ${userName}</div>
+      <div style="font-size:0.82rem;color:var(--text2);margin-bottom:1.25rem;line-height:1.65">${isExecDominant ? 'Ты хорошо работаешь по чётким инструкциям. В онлайне это работает — главное найти профессию с понятной структурой.' : 'Вот что объективно проявляется в твоих ответах:'}</div>
+    </div>
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:1.25rem">${traitCards}</div>
+    <div style="background:linear-gradient(135deg,#fff0f0,#fff);border:1.5px solid rgba(232,0,29,0.2);border-radius:12px;padding:1rem 1.15rem;margin-bottom:1.25rem;font-size:0.82rem;color:var(--text);line-height:1.65">
+      <strong style="color:var(--black)">Профессии которые с этим совпадают:</strong> ${topProfs.map(p=>p.e+' '+p.n).join(', ')}
+    </div>
+    <div style="text-align:center">
+      <button class="btn btn-red" onclick="completeBlock3()">Смотреть мои профессии →</button>
+    </div>`;
+}
+
+function initProfBlock() {
+  const rec = window._recProfs || [];
+  const wrap = document.getElementById('recProfsWrap');
+  if (!wrap) return;
+  if (rec.length) {
+    wrap.innerHTML = `
+      <div style="font-family:'Unbounded',sans-serif;font-size:0.52rem;font-weight:700;color:var(--red);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.65rem">Подходят именно тебе</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:0.6rem;margin-bottom:1rem">
+        ${rec.map(p => `
+          <div class="prof-card ${p.cls}" onclick="showProf('${p.id}',this)" style="border:2px solid rgba(232,0,29,0.25)">
+            <div class="pc-badge" style="${p.badgeCls}">${p.badge}</div>
+            <div class="pc-emoji">${p.e}</div>
+            <div class="pc-name">${p.n}</div>
+            <div class="pc-sub">${p.t}</div>
+          </div>`).join('')}
+      </div>`;
+  }
+}
+
+// ===== ОБНОВЛЁННЫЕ ПРОФЕССИИ =====
+// Переопределяем PROFS
+window.PROFS = [
+  { id:'marketing', e:'📣', n:'Маркетолог в рекламе', t:'10+ видов услуг, все клиенты', cls:'pc-red', badge:'ТОП 2026', badgeCls:'background:var(--red);color:#fff',
+    pros:['Одна профессия — 10+ видов услуг (в комплексе и по отдельности)','Клиенты — абсолютно все: любой бизнес, эксперты, блогеры','Работа с телефона откуда угодно — не нужен офис','ИИ не заменит даже в долгосрочной перспективе: нельзя автоматизировать управление бюджетами','Не нужен технический мозг или творческий талант — нужна ответственность','Рынок рекламы растёт несмотря на кризисы и блокировки','Закадровая работа — не нужно вести блог'],
+    cons:['Надо быть ответственным и готовым работать — это профессия, не халява'],
+    risks:['Работать только с одной платформой — уязвимость','Быть узким специалистом (только закупщик) без комплекса знаний'],
+    verdict:'Единственная профессия где твои клиенты — все три пласта рынка одновременно. Рынок растёт каждый год. ИИ не заменит.',
+    income:'Высокий и растущий', stability:'Максимальная', ai:'Минимальный', entry:'Средний', future:'🚀 Растёт',
+    futureLong:'stable', traits:['self_start','social','responsible','organized'] },
+  { id:'smm', e:'📱', n:'SMM-специалист', t:'Ведёт соцсети брендов', cls:'pc-blue', badge:'ПОТОЛОК', badgeCls:'background:#dbeafe;color:#1d4ed8',
+    pros:['Достаточно простая в освоении','Клиентов немало (коммерческие проекты)'],
+    cons:['Умирающая профессия — ИИ замещает львиную долю функционала','Низкие доходы, потолок наступает очень быстро','Алгоритмы в соцсетях меняются каждый месяц','Не во всех соцсетях нужен SMM'],
+    risks:['ИИ заменяет базовый SMM уже сейчас','Блокировки платформ обнуляют навык','Рынок перенасыщен'],
+    verdict:'Хорошая точка входа, но без роста в сторону маркетинга — потолок и вымирание гарантированы.',
+    income:'Низкий–средний', stability:'Средняя', ai:'Высокий', entry:'Низкий', future:'⚠️ Нестабильно',
+    futureLong:'risk', traits:['creative','social'] },
+  { id:'it', e:'💻', n:'IT-специалист', t:'Разработчик, программист', cls:'pc-purple', badge:'СЛОЖНО', badgeCls:'background:#ede9fe;color:#6d28d9',
+    pros:['Высокие зарплаты в найме','Востребован во всём мире','Зарубежные проекты и клиенты'],
+    cons:['Минимум 1–2 года до первых денег','Нужен технологический склад ума','Без профобразования — очень тяжело'],
+    risks:['Массовые увольнения IT в 2024–2025','Вайб-кодеры и ИИ заменяют джунов','Рынок джунов перегрет'],
+    verdict:'Отлично для технарей. Но сейчас ИИ заменяет базовых разработчиков. Без опыта — очень тяжёлый вход.',
+    income:'Высокий', stability:'Падает', ai:'Очень высокий', entry:'Очень высокий', future:'⚠️ Турбулентность',
+    futureLong:'ai_risk', traits:['analytical','organized'] },
+  { id:'design', e:'🎨', n:'Дизайнер', t:'Графика, UI/UX, брендинг', cls:'pc-pink', badge:'ИИ ДАВИТ', badgeCls:'background:#fce7f3;color:#be185d',
+    pros:['Творческая работа с видимым результатом','Много форматов и ниш','Востребован у бизнеса'],
+    cons:['Нужна насмотренность — годы на развитие','Дорогие программы обучения','Нужно быть очень креативным'],
+    risks:['Midjourney и DALL-E заменили базовый дизайн','Цены на простые задачи падают','Без уникального стиля — тупик'],
+    verdict:'ИИ заменил большую часть базового дизайна. Без уникального стиля — сложно расти.',
+    income:'Средний', stability:'Снижается', ai:'Очень высокий', entry:'Средний', future:'⚠️ ИИ давит',
+    futureLong:'ai_risk', traits:['creative','analytical'] },
+  { id:'producer', e:'🎬', n:'Продюсер', t:'Запускает проекты, ведёт блогеров', cls:'pc-green', badge:'НЕПЛОХО', badgeCls:'background:#d1fae5;color:#065f46',
+    pros:['Высокий доход при хорошем результате','Разноплановые интересные проекты'],
+    cons:['Сложно найти клиента — только школы и эксперты, не всем нужен продюсер','Высокая ответственность и стресс','Высокие стоимости обучений (300–500К)','С нуля в этой профессии невозможно'],
+    risks:['Зависимость от одного клиента — уйдёт, всё рушится','Если проект не удался — мало денег и много стресса'],
+    verdict:'Неплохо, но высокий порог входа. С нуля — нереально. Зависимость от одного клиента — риск.',
+    income:'Высокий (если работает)', stability:'Средняя', ai:'Низкий', entry:'Очень высокий', future:'📈 Неплохо',
+    futureLong:'limited', traits:['social','responsible','organized','self_start'] },
+  { id:'copywriter', e:'✍️', n:'Копирайтер', t:'Тексты для бизнеса', cls:'pc-yellow', badge:'ИИ УБИЛ', badgeCls:'background:#fef3c7;color:#92400e',
+    pros:['Легко начать','Работа откуда угодно'],
+    cons:['Огромная конкуренция','Цены постоянно падают','Выгорание от объёмов'],
+    risks:['ChatGPT пишет большинство базовых текстов','Базовый копирайтинг фактически умер как профессия'],
+    verdict:'Базовый копирайтинг убит ИИ. Без роста в стратегический контент — нет будущего.',
+    income:'Низкий', stability:'Падает', ai:'Максимальный', entry:'Низкий', future:'📉 Умирает',
+    futureLong:'dying', traits:['creative','organized'] },
+  { id:'targetolog', e:'🎯', n:'Таргетолог', t:'Платная реклама в соцсетях', cls:'pc-orange', badge:'ЧАСТЬ КОМПЛЕКСА', badgeCls:'background:#ffedd5;color:#9a3412',
+    pros:['Небольшой порог входа','Клиенты есть — бизнес'],
+    cons:['Нужен технический мозг','Небольшие доходы','Клиентам выгоднее взять комплексного специалиста чем отдельного таргетолога'],
+    risks:['В 2022 при блокировке Instagram таргетологи остались без работы','Работает на 1–2 площадках — зависит от них'],
+    verdict:'Хорошая специализация как часть комплекса. Как единственная профессия — ограничен и уязвим.',
+    income:'Средний', stability:'Средняя', ai:'Средний', entry:'Средний', future:'📈 Как часть',
+    futureLong:'limited', traits:['analytical','organized','responsible'] },
+  { id:'blogger', e:'🌟', n:'Блогер', t:'Контент и личный бренд', cls:'pc-teal', badge:'РИСК', badgeCls:'background:#ccfbf1;color:#0f766e',
+    pros:['Потенциально неограниченный доход','Нет потолка — но он появляется не сразу'],
+    cons:['Годы без гарантированного дохода','Требует постоянства и уникальности','Не все готовы вести блог'],
+    risks:['Блокировки, алгоритмы, выгорание','Доход нестабильный годами'],
+    verdict:'Это бизнес, а не профессия. Как дополнение — да. Как единственный источник дохода с нуля — рискованно.',
+    income:'0 → неогр.', stability:'Очень низкая', ai:'Средний', entry:'Низкий', future:'⚠️ Рискованно',
+    futureLong:'risk', traits:['creative','social','self_start'] },
+  { id:'ugc', e:'🎥', n:'UGC-креатор', t:'Видеоконтент для брендов', cls:'pc-pink', badge:'СТАРТ', badgeCls:'background:#fce7f3;color:#be185d',
+    pros:['Низкий порог — нужен смартфон','Растущий спрос','Можно совмещать с другим'],
+    cons:['Пока невысокие ставки — много заработать сложно','Рынок формируется','Много контента — не все готовы'],
+    risks:['ИИ-видео уже конкурирует','Требует роста в маркетинговую сторону'],
+    verdict:'Хороший старт если готов(а) снимать. Как полноценная профессия — нужно расти дальше.',
+    income:'Средний', stability:'Формируется', ai:'Средний', entry:'Низкий', future:'📈 Формируется',
+    futureLong:'limited', traits:['creative','social'] },
+  { id:'seo', e:'🔍', n:'SEO-специалист', t:'Продвижение сайтов в поиске', cls:'pc-blue', badge:'МЕНЯЕТСЯ', badgeCls:'background:#dbeafe;color:#1d4ed8',
+    pros:['Стабильный долгосрочный спрос','Измеримый результат'],
+    cons:['Результат виден через месяцы','Нужен технологический склад','Не всем клиентам это нужно'],
+    risks:['ИИ-поиск меняет правила','Классическое SEO теряет вес'],
+    verdict:'Стабильная ниша, но под давлением изменений. Хорошо работает как часть комплексного маркетинга.',
+    income:'Средний–высокий', stability:'Средняя', ai:'Средний', entry:'Средний', future:'⚠️ Меняется',
+    futureLong:'ai_risk', traits:['analytical','organized'] },
+  { id:'edutech', e:'📚', n:'Методолог / преподаватель', t:'Онлайн-курсы и обучение', cls:'pc-green', badge:'СТАБИЛЬНО', badgeCls:'background:#d1fae5;color:#065f46',
+    pros:['Неплохой доход при масштабе'],
+    cons:['Нужно уметь создавать продукты — это сложно','Долго до первых денег','Только инфобизнес — ограниченные клиенты'],
+    risks:['Рынок онлайн-образования насыщается','Без своей аудитории — очень сложный старт'],
+    verdict:'Хорошо если есть экспертиза и аудитория. Без них — очень тяжёлый вход.',
+    income:'Средний–высокий', stability:'Средняя', ai:'Низкий', entry:'Высокий', future:'📈 Стабильно',
+    futureLong:'limited', traits:['organized','analytical','responsible'] },
+];
+
+// Синхронизируем глобальный PROFS
+if (typeof PROFS !== 'undefined') { Object.assign(PROFS, window.PROFS); }
+
+// ===== БЛОК ДОЛГОСРОЧНОГО ВИДЕНИЯ =====
+function initFutureGrid() {
+  const grid = document.getElementById('futureGrid');
+  if (!grid) return;
+  const items = window.PROFS || PROFS;
+  const futureMap = {
+    stable: { label:'✅ СТАБИЛЬНО', color:'#059669', bg:'#f0fdf4', border:'rgba(16,185,129,0.2)', desc:'Растёт и будет расти. ИИ не угроза.' },
+    limited: { label:'⚠️ ОГРАНИЧЕНО', color:'#d97706', bg:'#fffbeb', border:'rgba(245,158,11,0.25)', desc:'Хорошо как часть комплекса, но не самостоятельно.' },
+    ai_risk: { label:'🤖 ИИ-РИСК', color:'#7c3aed', bg:'#f5f3ff', border:'rgba(124,58,237,0.2)', desc:'ИИ заменяет базовую часть профессии.' },
+    risk: { label:'⚡ НЕСТАБИЛЬНО', color:'#dc2626', bg:'#fff5f5', border:'rgba(220,38,38,0.2)', desc:'Зависит от внешних факторов: платформ, алгоритмов.' },
+    dying: { label:'💀 УМИРАЕТ', color:'#6b7280', bg:'#f9fafb', border:'rgba(107,114,128,0.2)', desc:'ИИ фактически убил базовую часть профессии.' },
+  };
+  grid.innerHTML = items.map(p => {
+    const fm = futureMap[p.futureLong] || futureMap.limited;
+    return `<div style="background:${fm.bg};border:1.5px solid ${fm.border};border-radius:12px;padding:0.85rem 1rem;display:flex;align-items:center;gap:0.85rem">
+      <div style="font-size:1.5rem;flex-shrink:0">${p.e}</div>
+      <div style="flex:1">
+        <div style="font-size:0.8rem;font-weight:700;color:var(--black);margin-bottom:0.2rem">${p.n}</div>
+        <div style="font-size:0.7rem;color:var(--text2);line-height:1.4">${fm.desc}</div>
+      </div>
+      <div style="font-family:'Unbounded',sans-serif;font-size:0.48rem;font-weight:700;color:${fm.color};white-space:nowrap;text-align:right;background:#fff;padding:0.25rem 0.5rem;border-radius:6px;border:1px solid ${fm.border}">${fm.label}</div>
+    </div>`;
+  }).join('');
+}
+
+// ===== ПЕРЕЗАПИСЬ ЛОГИКИ НАВИГАЦИИ =====
+const SCREEN_ORDER = ['sMap','s1','s2','s3','s4','s5','s6','s7'];
+
+function goToFinal() {
+  const sec = document.getElementById('sec7');
+  if (!sec) return;
+  sec.style.display = 'flex';
+  sec.scrollIntoView({behavior:'smooth',block:'start'});
+  step=7; updateGirl(7);
+  if (typeof initFinal === 'function') initFinal();
+}
+function nextBlock(n) {
+  // n = текущий блок (число), переходим к n+1
+  const nextId = 's' + (n + 1);
+  const nextSec = document.getElementById(nextId);
+  if (nextSec) {
+    nextSec.style.display = 'flex';
+    nextSec.scrollIntoView({ behavior:'smooth', block:'start' });
+    step = n + 1;
+    updateGirl(n + 1);
+    updateProgress(n + 1);
+    setTimeout(() => { initFutureGrid(); }, 100);
+  }
+}
+
+// Инициализация блока 3 при показе
+const origShowSection = showSection;
+showSection = function(n) {
+  origShowSection(n);
+  if (n === 3) setTimeout(initCharTest, 200);
+  if (n === 4) setTimeout(initProfBlock, 200);
+};
+
+
+function goToSort() {
+  const ss = document.getElementById('secSort');
+  if (!ss) return;
+  ss.style.display = 'flex';
+  ss.scrollIntoView({behavior:'smooth', block:'start'});
+  step = 1.5;
+  updateGirl(1);
+  // Сначала показываем секцию, потом инициализируем карточки
+  requestAnimationFrame(function() {
+    requestAnimationFrame(function() {
+      initSort();
+    });
+  });
+}
+function completeBlock2() {
+  const s3 = document.getElementById('sec3');
+  if (s3) { s3.style.display='flex'; s3.scrollIntoView({behavior:'smooth',block:'start'}); step=3; updateGirl(3); setTimeout(initCharTest,200); }
+}
+function completeBlock3() {
+  const s4 = document.getElementById('sec4');
+  if (s4) { s4.style.display='flex'; s4.scrollIntoView({behavior:'smooth',block:'start'}); step=4; updateGirl(4); setTimeout(()=>{ initProfs(); initProfBlock(); },200); }
+}
+</script>
+
+<style>
+.sasha-modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+  z-index: 500; display: none; align-items: flex-end;
+  justify-content: center; padding: 0;
+}
+.sasha-modal-overlay.open { display: flex; animation: overlayIn 0.2s ease; }
+@keyframes overlayIn { from{opacity:0} to{opacity:1} }
+.sasha-modal {
+  background: #fff; border-radius: 20px 20px 0 0;
+  padding: 1.5rem 1.5rem 2rem;
+  max-width: 600px; width: 100%;
+  max-height: 85vh; overflow-y: auto;
+  animation: slideUp 0.3s cubic-bezier(.34,1.2,.64,1);
+}
+@keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+.sasha-modal-head { display:flex; align-items:center; gap:0.85rem; margin-bottom:1.25rem; }
+.sasha-modal-close { margin-left:auto; background:none; border:none; font-size:1.2rem; cursor:pointer; color:var(--muted); }
+.sasha-modal-text { font-size:0.84rem; color:var(--text2); line-height:1.8; }
+.sasha-modal-text strong { color:var(--black); }
+.sasha-modal-text em { color:var(--red); font-style:normal; font-weight:700; }
+.sasha-btn {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: #fff; border: 1.5px solid rgba(232,0,29,0.3);
+  color: var(--red); font-family: 'Unbounded', sans-serif;
+  font-size: 0.52rem; font-weight: 700; padding: 0.5rem 1rem;
+  border-radius: 20px; cursor: pointer; transition: all 0.15s;
+  margin-top: 0.85rem;
+}
+.sasha-btn:hover { background: var(--red); color: #fff; border-color: var(--red); }
+</style>
+
+<div class="sasha-modal-overlay" id="sashaModal" onclick="closeSashaModal(event)">
+  <div class="sasha-modal">
+    <div class="sasha-modal-head">
+      <div style="width:44px;height:44px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0">👩</div>
+      <div>
+        <div style="font-family:'Unbounded',sans-serif;font-size:0.62rem;font-weight:700;color:var(--black)">Александра Самородова</div>
+        <div style="font-size:0.68rem;color:var(--muted)">8 лет в рекламе · основатель школы</div>
+      </div>
+      <button class="sasha-modal-close" onclick="document.getElementById('sashaModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="sasha-modal-text" id="sashaModalText"></div>
+  </div>
+</div>
+
+<script>
+const SASHA_COMMENTS = {
+  online: `<strong>Онлайн — это такая же работа.</strong> Только без офиса и без начальника. Я 8 лет работаю в рекламе — и за это время убедилась: самые высокие доходы там где ты сам отвечаешь за результат.<br><br>Для меня критерий выбора простой: <em>прибыльно, стабильно, максимально актуально</em>. Онлайн соответствует всем трём.<br><br>Российский рынок фриланса к 2025 году — $102 миллиарда. Доходы маркетологов в онлайне выросли на 54% за год. Если в какой-то сфере есть деньги — мне туда.`,
+  sort: `<strong>Я вижу это каждый день.</strong> Люди приходят ко мне с идеей «хочу работать в онлайне» — и первым делом идут в подработки. Рисуют карточки на маркетплейсах, пишут тексты по ТЗ, снимают UGC-ролики.<br><br>Это не плохо — это точка входа. Но <em>профессия — это другое</em>. Профессия — это когда ты принимаешь решения, строишь стратегию, и твоя работа напрямую влияет на доход клиента.<br><br>Вот почему я обучаю именно маркетолога в рекламе — не узкого исполнителя, а специалиста который видит картину целиком.`,
+  test: `<strong>Онлайн подходит любому — но не каждый к нему готов сразу.</strong> Самое сложное в онлайне — это не технические навыки. Это самоорганизация и ответственность за результат.<br><br>Когда нет начальника — нет и внешней мотивации. Ты сам себе хозяин, и это требует совсем другого уровня осознанности.<br><br>Но вот что важно: <em>это навык</em>. Он нарабатывается. Точно так же как когда-то ты научилась водить машину — сначала страшно, потом автоматически.`,
+  profs: `<strong>Я долго думала — почему большинство онлайн-профессий имеют потолок.</strong> И поняла: потому что они построены вокруг одного инструмента. Таргетолог — кабинет ВКонтакте. SMM — Инстаграм. Копирайтер — текст.<br><br>Маркетолог в сфере рекламы — другое. Это не один инструмент, это <em>весь рекламный процесс клиента</em>. Закрылась одна платформа — ты просто переключился на другую. Появился новый формат — ты уже умеешь его использовать.<br><br>Именно поэтому я 8 лет не могу найти более прибыльный источник дохода.`,
+  compare: `<strong>Когда меня спрашивают «а чем ты лучше остальных»</strong> — я не говорю что я лучшая. Я говорю что рынок платит маркетологу в рекламе больше — потому что маркетолог приносит клиенту больше результата.<br><br>Клиент готов платить за результат в деньгах. Маркетолог в рекламе именно это и обеспечивает — рост продаж, узнаваемость, трафик. <em>Не процесс — а результат.</em><br><br>Комиссия за закупку рекламы выросла с 10% в 2021 году до 20–30% в 2025. Не потому что так договорились — а потому что рынок понял ценность профессионала.`,
+  future: `<strong>Я смотрю на ИИ без страха.</strong> ИИ убил базовый копирайтинг — да. Заменил шаблонный дизайн — да. Автоматизировал простой таргет — да.<br><br>Но ИИ не может позвонить блогеру и договориться о рекламе. Не может нести ответственность за то что рекламный бюджет клиента был потрачен правильно. Не может построить стратегию с учётом всех нюансов конкретного бизнеса.<br><br><em>Именно поэтому маркетолог в рекламе — это профессия будущего.</em> ИИ усиливает её — а не заменяет.`,
+};
+
+function openSashaModal(key) {
+  const text = SASHA_COMMENTS[key];
+  if (!text) return;
+  document.getElementById('sashaModalText').innerHTML = text;
+  document.getElementById('sashaModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeSashaModal(e) {
+  if (e.target.id === 'sashaModal') {
+    document.getElementById('sashaModal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+}
+function openQuiz() {
+  window.open('quiz_reklama.html','_blank');
+}
+// Устанавливаем имя в диалоге
+document.addEventListener('DOMContentLoaded', function() {
+  const nameEl = document.getElementById('dialogAvatarName');
+  if (nameEl && window.userName) nameEl.textContent = window.userName;
+  // Рендерим таблицу зарплат
+  const salaryEl = document.getElementById('salaryRows');
+  if (salaryEl && typeof SALARY_ROWS !== 'undefined') {
+    salaryEl.innerHTML = SALARY_ROWS.map((r,i) => '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;padding:0.75rem 1rem;border-top:1px solid var(--border);background:' + (i%2===0?'#fff':'#fafafa') + '"><div style="display:flex;align-items:center;gap:0.4rem;font-size:0.78rem;font-weight:600;color:var(--black)">' + r.icon + ' ' + r.prof + '</div><div style="text-align:center"><div style="font-size:0.78rem;font-weight:600;color:var(--text2)">' + r.offline + '</div><div style="font-size:0.58rem;color:var(--muted)">найм</div></div><div style="text-align:right"><div style="font-family:Unbounded,sans-serif;font-size:0.78rem;font-weight:700;color:var(--red)">' + r.online + '</div><div style="font-size:0.58rem;color:#059669;font-weight:700">' + r.growth + '</div></div></div>').join('');
+  }
+});
+
+function showDay1Final() {
+  const f = document.getElementById('sec3end');
+  if (!f) return;
+  f.style.display = 'flex';
+  f.scrollIntoView({behavior:'smooth', block:'start'});
+  const nameEl = document.getElementById('finalNameD1');
+  if (nameEl) nameEl.textContent = userName || '';
+}
+</script>
+
+</body>
+</html>
